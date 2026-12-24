@@ -5,7 +5,7 @@
 //   1. The route is a list of points measured from page elements (see route()).
 //      x and y are page pixels. z is depth: below 0 is behind the page, above 0 is in front.
 //   2. The cord is a tube of three twisted strands built along that route.
-//   3. Videos and the portrait are copied into the 3D scene as invisible "blockers",
+//   3. Videos and the picture frame are copied into the 3D scene as invisible "blockers",
 //      so the cord disappears behind them wherever z is below 0.
 //   4. The canvas is a little taller than the screen and moves with the scroll,
 //      which keeps the cord locked to the page.
@@ -40,18 +40,19 @@ function route(width) {
     }
   };
 
-  // Hero: in from the right, behind the head, round the shoulder, across the chest
-  const me = pageRect($('.me'));
+  // Hero: in from the right, behind the picture frame, then tied over its lower corner
+  const me = pageRect($('.frame'));
   const mx = (f) => me.x + me.w * f;
-  const my = (f) => me.y + me.h * f * 1.1;
-  add(width + 160, my(0.02), -90);
-  add(mx(0.93), my(0.2), -90);
-  add(mx(0.5), my(0.36), -90);
-  add(mx(0.2), my(0.33), -80);
-  add(mx(0.075), my(0.47), 0);
-  add(mx(0.15), my(0.66), 70);
-  add(mx(0.4), my(0.8), 80);
-  add(mx(0.68), my(0.9), 70);
+  const my = (f) => me.y + me.h * f;
+  const out = Math.min(me.w * 0.2, phone ? me.x - 14 : 90);
+  add(width + 160, my(0.02), -60);
+  add(me.r + out * 0.7, my(0.16), -60);
+  add(mx(0.5), my(0.4), -70);
+  add(me.x - out * 0.55, my(0.56), -55);
+  add(me.x - out, my(0.74), 0);
+  add(me.x - out * 0.35, my(0.9), 55);
+  add(mx(0.3), my(0.965), 60);
+  add(mx(0.68), my(1.05), 55);
 
   // Path: a loop beside every step
   const lead = pageRect($('.path .lead'));
@@ -78,7 +79,7 @@ function route(width) {
       const left = i % 2 === 0;
       const r = i === 3 ? width * 0.062 : width * 0.04;
       const x = left ? width * 0.7 : width * 0.31;
-      const y = s.y + (i === 3 ? 120 : 84);
+      const y = s.y + s.h * 0.42;
       loop(x, y, r, -Math.PI / 2, left ? 1 : -1, 24);
       add(left ? x + r * 0.9 : x - r * 0.9, y + r * 1.25, 40);
     });
@@ -116,9 +117,11 @@ function route(width) {
     add(v[0].x + v[0].w * 0.05, v[0].b + 44, 30);
     add(gutter - 90, v[0].b + 54, 50);
     add(gutter, v[0].b + 150, 36);
-    add(gutter + 6, v[0].b + 300, 36);
+    const nexusText = pageRect($('.nexus .case-text'));
+    add(gutter + 4, nexusText.y + nexusText.h * 0.62, 36);
+    add(gutter + 14, nexusText.b + 14, 36);
     // 3 Beans: behind the clip on the right
-    add(width * 0.56, v[1].y - 110, 10);
+    add(width * 0.54, v[1].y - 84, 10);
     add(width * 0.65, v[1].y - 40, -55);
     add(v[1].x + v[1].w * 0.72, v[1].y + v[1].h * 0.4, -80);
     add(v[1].x + v[1].w * 0.2, v[1].b - v[1].h * 0.12, -80);
@@ -418,8 +421,6 @@ export async function startThread({ calm }) {
     fragmentShader: 'uniform float end; varying vec2 s; void main(){ float d = 1.0 - s.x * s.x; gl_FragColor = vec4(0.03, 0.06, 0.16, 0.34 * d * d * smoothstep(end, end - 14.0, s.y)); }',
   });
   const blocker = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
-  const photo = await new T.TextureLoader().loadAsync($('.me').currentSrc || $('.me').src);
-  const photoBlocker = new T.MeshBasicMaterial({ map: photo, alphaTest: 0.5, colorWrite: false });
 
   let world = null; // everything that depends on the page size
   let head = 0; // how many rings are drawn so far
@@ -430,7 +431,7 @@ export async function startThread({ calm }) {
     const width = document.documentElement.clientWidth;
     const height = innerHeight;
     const phone = width <= 720;
-    const R = phone ? 7.5 : Math.min(17, Math.max(11, width * 0.0105));
+    const R = phone ? 6 : Math.min(13, Math.max(9, width * 0.0078));
 
     if (world) {
       scene.remove(world.group);
@@ -447,9 +448,9 @@ export async function startThread({ calm }) {
     cord.renderOrder = 2;
     group.add(cord, shadow);
 
-    document.querySelectorAll('[data-solid], .ghost, .me').forEach((element) => {
+    document.querySelectorAll('[data-solid], .ghost').forEach((element) => {
       const r = pageRect(element);
-      const plane = new T.Mesh(new T.PlaneGeometry(r.w, r.h), element.matches('.me') ? photoBlocker : blocker);
+      const plane = new T.Mesh(new T.PlaneGeometry(r.w, r.h), blocker);
       plane.position.set(r.x + r.w / 2, -(r.y + r.h / 2), 0);
       plane.renderOrder = 0;
       group.add(plane);
