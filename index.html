@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wahib Ejaz | Frontend developer</title>
+  <meta name="description" content="Wahib Ejaz is a frontend developer in Lahore who builds websites and web apps with HTML, CSS, JavaScript and React.">
+  <meta property="og:title" content="Wahib Ejaz | Frontend developer">
+  <meta property="og:description" content="Websites and web apps in HTML, CSS, JavaScript and React.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f4b678">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to my work</a>
+
+  <!-- The hero is a real CSS box model: the orange is margin, the green is padding, the blue is content. -->
+  <div class="hero" id="top">
+    <header class="site-header">
+      <nav aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="inspect-toggle" type="button" aria-pressed="false">Inspect this page</button>
+    </header>
+
+    <div class="hero-box">
+      <div class="hero-content">
+        <h1>Wahib Ejaz</h1>
+        <p>I build websites and web apps with HTML, CSS, JavaScript and React. Based in Lahore, open to junior roles in the UAE or remote.</p>
+        <div class="actions">
+          <a class="button" href="#work">See my work</a>
+          <a class="text-link" href="mailto:wahibijaz123@gmail.com">Email me</a>
+        </div>
+      </div>
+      <span class="label label-padding" aria-hidden="true">padding <b data-measure="padding"></b></span>
+      <span class="label label-margin" aria-hidden="true">margin <b data-measure="margin"></b></span>
+    </div>
+  </div>
+
+  <main>
+    <section class="work" id="work">
+      <h2>Work</h2>
+
+      <!-- Nexus Platform -->
+      <article class="project nexus">
+        <div class="shots">
+          <img src="images/nexus.webp" width="1500" height="938" alt="Nexus dashboard in the light theme, with portfolio figures, recent activity and upcoming meetings">
+          <img src="images/nexus-dark.webp" width="1100" height="688" alt="Nexus payments screen in the dark theme, with a wallet balance and transaction history">
+        </div>
+        <div class="project-text">
+          <h3>Nexus Platform</h3>
+          <div>
+            <p>A dashboard where investors and founders can plan meetings, sign documents and track payments. It has two user roles, a light and dark theme, and a signature pad you can draw on.</p>
+            <p>It runs on sample data in the browser, so you can click around freely. Use the quick sign in buttons on the first screen.</p>
+            <p class="tools">React, React Router, Context API, CSS Modules, FullCalendar</p>
+            <p class="links">
+              <a class="text-link" href="https://nexus-platform-beige.vercel.app">Open Nexus</a>
+              <a class="text-link" href="https://github.com/WahibEjaz/nexus-platform">Nexus code</a>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3 Beans -->
+      <article class="project beans">
+        <div class="project-text">
+          <h3>3 Beans</h3>
+          <p>A landing page for a concept restaurant. The menu comes from three beans: kidney for food, coffee for drinks, cocoa for dessert. Each bean is a tab, and the booking form knows the place is closed on Mondays.</p>
+          <p class="tools">HTML, CSS, JavaScript</p>
+          <p class="links">
+            <a class="text-link" href="https://3-beans-restaurant.vercel.app">Open 3 Beans</a>
+            <a class="text-link" href="https://github.com/WahibEjaz/3-beans">3 Beans code</a>
+          </p>
+        </div>
+        <div class="shots">
+          <img src="images/beans.webp" width="1400" height="875" loading="lazy" alt="3 Beans home page: the headline next to a large kidney bean, coffee bean and cocoa bean">
+          <img src="images/beans-phone.webp" width="620" height="1342" loading="lazy" alt="3 Beans menu on a phone, with the kidney bean tab selected">
+        </div>
+      </article>
+
+      <!-- DevHub -->
+      <article class="project devhub">
+        <img src="images/devhub2.webp" width="1000" height="625" loading="lazy" alt="DevHub services section, with six service cards on a dark background">
+        <div class="project-text">
+          <h3>DevHub website</h3>
+          <p>A company site I built as a task in my DevelopersHub internship. Visitors can filter the portfolio, send an enquiry and book a meeting in steps.</p>
+          <p class="tools">HTML, CSS, JavaScript</p>
+          <p class="links"><a class="text-link" href="https://github.com/WahibEjaz/Devhub_website">DevHub code</a></p>
+        </div>
+      </article>
+
+      <!-- Smaller builds from the CodeAlpha internship -->
+      <div class="small-projects">
+        <h3>Built at CodeAlpha</h3>
+        <ul>
+          <li>
+            <h4><a class="text-link" href="https://github.com/WahibEjaz/CodeAlpha_ProjectManagementTool">Task manager</a></h4>
+            <p>Projects with To Do, In Progress and Done boards, plus priorities and due dates. Users sign in with Firebase.</p>
+            <p class="tools">React, Firebase, Tailwind CSS</p>
+          </li>
+          <li>
+            <h4><a class="text-link" href="https://github.com/WahibEjaz/CodeAlpha_MusicPlayer">Music player</a></h4>
+            <p>A practice version of a streaming app, with sign up and login backed by a database.</p>
+            <p class="tools">HTML, CSS, PHP, MySQL</p>
+          </li>
+          <li>
+            <h4><a class="text-link" href="https://github.com/WahibEjaz/CodeAlpha_AgeCalaculator">Age calculator</a></h4>
+            <p>Enter a birth date and get the age in years, months and days.</p>
+            <p class="tools">HTML, CSS, JavaScript</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="experience" id="experience">
+      <h2>Experience</h2>
+      <ol>
+        <li>
+          <p class="dates">Dec 2025 to now</p>
+          <div>
+            <h3>Business Developer, Devtics Technologies</h3>
+            <p>Client research, outreach, proposal writing and social media, as part of a team in Lahore.</p>
+          </div>
+        </li>
+        <li>
+          <p class="dates">Mar to May 2026</p>
+          <div>
+            <h3>Frontend Developer Intern, DevelopersHub Corporation</h3>
+            <p>Remote. Page layouts, interface work and styling, including the DevHub website above.</p>
+          </div>
+        </li>
+        <li>
+          <p class="dates">Feb to May 2026</p>
+          <div>
+            <h3>Web Developer Intern, CodeAlpha</h3>
+            <p>Remote. Built the task manager, music player and age calculator.</p>
+          </div>
+        </li>
+        <li>
+          <p class="dates">2026</p>
+          <div>
+            <h3>BS Information Technology</h3>
+            <p>Superior University, Lahore.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Need a junior frontend developer?</h2>
+      <p class="email-row">
+        <a class="email" href="mailto:wahibijaz123@gmail.com">wahibijaz123@gmail.com</a>
+        <button class="button" type="button" id="copy">Copy email</button>
+      </p>
+      <p class="links">
+        <a class="text-link" href="https://www.linkedin.com/in/wahib-ejaz-63b7b2315">LinkedIn</a>
+        <a class="text-link" href="https://github.com/WahibEjaz">GitHub</a>
+      </p>
+    </section>
+  </main>
+
+  <!-- Inspector: script.js moves these over whatever you point at -->
+  <div class="inspector" hidden>
+    <div class="ins-margin"></div>
+    <div class="ins-padding"></div>
+    <div class="ins-content"></div>
+    <div class="ins-tip"><strong></strong><span></span><em></em></div>
+  </div>
+  <div class="inspect-bar" hidden>
+    <p>Point at anything to see its box.</p>
+    <button type="button" id="inspect-stop">Stop</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
