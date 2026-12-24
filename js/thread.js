@@ -313,7 +313,7 @@ function route(width) {
           add(to, c.b + 60, 24);
           if (v[i + 1]) add(to, (c.b + v[i + 1].y) / 2 + 40, 24);
         });
-        add(left, box('.more').b);
+        add(left, box('.university').b);
         finish('.onward a', 'left');
         return;
       }
@@ -341,6 +341,8 @@ function route(width) {
       add(width * 0.8, v[2].y + 10, 40);
       add(side, v[2].y + v[2].h * 0.4, 36);
       add(side, box('.more').b, 36);
+      add(side - 14, box('.university .lead').b, 36);
+      add(side, box('.university').b - 60, 36);
       finish('.onward a');
     },
 
@@ -366,12 +368,36 @@ function route(width) {
         loop(x, job.y + (phone ? 20 : 26), r, -Math.PI / 2, i % 2 ? 1 : -1, 24);
         add(x + (i % 2 ? r : -r) * 0.5, job.y + Math.max(job.h * 0.7, r + 34));
       });
+      const heading = box('.certificates h2');
+      const cards = boxes('.certificates li');
       if (oneColumn) {
-        const certs = box('.certs');
-        add(left, certs.y - 6);
-        add(left, certs.b);
+        add(left, heading.y - 20);
+        add(left, cards[4].b);
+        finish('.onward a', 'left');
+        return;
       }
-      finish('.onward a', 'left');
+      // Two rows of cards, threaded like beads: right to left, then left to right
+      const row = (list, y) => {
+        list.forEach((c, i) => {
+          const next = list[i + 1];
+          add(c.x + c.w / 2, y, -80);
+          if (next) add(c.x < next.x ? (c.r + next.x) / 2 : (next.r + c.x) / 2, y + 8, -30);
+        });
+      };
+      const y1 = cards[0].y + cards[0].h * 0.4;
+      const y2 = cards[2].y + cards[2].h * 0.45;
+      add(width * 0.3, heading.y - 44);
+      add(width * 0.84, heading.y - 10);
+      add(side, heading.b + 30);
+      add(cards[1].r + width * 0.022, y1, -40);
+      row([cards[1], cards[0]], y1);
+      add(cards[0].x - width * 0.02, y1 + 30, -50);
+      add(left, (cards[0].b + cards[2].y) / 2, 10);
+      add(cards[2].x - width * 0.012, y2, -40);
+      row([cards[2], cards[3], cards[4]], y2);
+      add(cards[4].r + width * 0.02, y2 + 30, -50);
+      add(side, cards[4].b + 40, 20);
+      finish('.onward a');
     },
 
     /* Blog: a line of handwriting with a stroke under it */
