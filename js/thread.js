@@ -1,11 +1,11 @@
 // The red thread.
 //
-// One real 3D cord runs down the whole page and connects every section.
+// One real 3D cord runs down each page, connects its sections, and ends by pointing at the next page.
 // How it works:
-//   1. The route is a list of points measured from page elements (see route()).
+//   1. The route is a list of points measured from page elements. Each page has its own (see route()).
 //      x and y are page pixels. z is depth: below 0 is behind the page, above 0 is in front.
 //   2. The cord is a tube of three twisted strands built along that route.
-//   3. Videos and the picture frame are copied into the 3D scene as invisible "blockers",
+//   3. Clips, panels and the photo card are copied into the 3D scene as invisible "blockers",
 //      so the cord disappears behind them wherever z is below 0.
 //   4. The canvas is a little taller than the screen and moves with the scroll,
 //      which keeps the cord locked to the page.
@@ -29,8 +29,13 @@ function route(width) {
   const phone = width <= 720;
   const oneColumn = width <= 980; // text sits under the clips from here down
   const rim = phone ? 8 : width * 0.022; // the thread's place in the page margin
+  const left = rim;
+  const right = width - rim;
+  const side = phone ? width - 9 : width - Math.max(30, width * 0.03);
   const points = [];
   const add = (x, y, z = 30) => points.push(new T.Vector3(x, y, z));
+  const box = (selector) => pageRect($(selector));
+  const boxes = (selector) => [...document.querySelectorAll(selector)].map(pageRect);
 
   // A loop in the cord. turn is 1 for clockwise and -1 for the other way.
   const loop = (cx, cy, r, from, turn, z = 30) => {
@@ -40,192 +45,417 @@ function route(width) {
     }
   };
 
-  // Hero: in from the right, behind the picture frame, then tied over its lower corner
-  const me = pageRect($('.frame'));
-  const mx = (f) => me.x + me.w * f;
-  const my = (f) => me.y + me.h * f;
-  const out = Math.min(me.w * 0.2, phone ? me.x - 14 : 90);
-  add(width + 160, my(0.02), -60);
-  add(me.r + out * 0.7, my(0.16), -60);
-  add(mx(0.5), my(0.4), -70);
-  add(me.x - out * 0.55, my(0.56), -55);
-  add(me.x - out, my(0.74), 0);
-  add(me.x - out * 0.35, my(0.9), 55);
-  add(mx(0.3), my(0.965), 60);
-  add(mx(0.68), my(1.05), 55);
-
-  // Path: a loop beside every step
-  const lead = pageRect($('.path .lead'));
-  const steps = [...document.querySelectorAll('.step')].map(pageRect);
-  if (phone) {
-    const x = steps[0].x - 44;
-    add(width * 0.8, me.b + 34, 50);
-    add(width - 11, me.b + 120, 30);
-    add(width - 10, lead.y + lead.h * 0.4, 30);
-    add(width - 14, lead.b + 6, 30);
-    add(width * 0.8, lead.b + 42, 30);
-    add(width * 0.4, lead.b + 44, 30);
-    steps.forEach((s, i) => {
-      add(x - 4, s.y + 6, 30);
-      loop(x + 4, s.y + 58, 17, Math.PI, i % 2 ? 1 : -1, 26);
-      add(x + (i % 2 ? 9 : -7), s.y + s.h * 0.75, 30);
+  // Straight lines with small rounded corners, for the shapes drawn in .drawing
+  const lines = (corners, z = 26) => {
+    const curve = phone ? 13 : 24;
+    const p = corners.map(([x, y]) => new T.Vector2(x, y));
+    p.forEach((c, i) => {
+      const depth = z + i * 5;
+      if (i === 0 || i === p.length - 1) { add(c.x, c.y, depth); return; }
+      const before = p[i - 1].clone().sub(c);
+      const after = p[i + 1].clone().sub(c);
+      const cut = Math.min(curve, before.length() / 3, after.length() / 3);
+      before.setLength(cut).add(c);
+      after.setLength(cut).add(c);
+      add(before.x, before.y, depth - 1);
+      add((before.x + after.x + c.x * 2) / 4, (before.y + after.y + c.y * 2) / 4, depth);
+      add(after.x, after.y, depth + 1);
     });
-  } else {
-    add(mx(0.8), me.b + 90, 60);
-    add(width * 0.8, lead.y - 10, 50);
-    add(width * 0.6, lead.b + 40, 40);
-    // The space opposite each step is empty, so the cord swings out there and loops
-    steps.forEach((s, i) => {
-      const left = i % 2 === 0;
-      const r = i === 3 ? width * 0.062 : width * 0.04;
-      const x = left ? width * 0.7 : width * 0.31;
-      const y = s.y + s.h * 0.42;
-      loop(x, y, r, -Math.PI / 2, left ? 1 : -1, 24);
-      add(left ? x + r * 0.9 : x - r * 0.9, y + r * 1.25, 40);
+  };
+
+  // Separate strokes, sewn like stitches: between two strokes the cord goes under the page.
+  // .drawing is solid (see data-solid), so the cord is hidden there.
+  const stitch = (strokes) => {
+    strokes.forEach((corners) => {
+      const p = corners.map(([x, y]) => new T.Vector2(x, y));
+      const near = (from, to, by) => to.clone().sub(from).setLength(by).add(from);
+      const dive = phone ? 12 : 22;
+      const first = near(p[0], p[1], dive);
+      const last = near(p[p.length - 1], p[p.length - 2], dive);
+      add(p[0].x, p[0].y, -16);
+      add(first.x, first.y, 20);
+      p.slice(1, -1).forEach((c, i) => {
+        const a = near(c, p[i], dive);
+        const b = near(c, p[i + 2], dive);
+        add(a.x, a.y, 30);
+        add((a.x + b.x + c.x * 2) / 4, (a.y + b.y + c.y * 2) / 4, 30);
+        add(b.x, b.y, 30);
+      });
+      add(last.x, last.y, 20);
+      add(p[p.length - 1].x, p[p.length - 1].y, -16);
     });
-  }
+  };
 
-  // Websites: behind each clip, out the other side
-  const v = [...document.querySelectorAll('.case video')].map(pageRect);
-  const buildLead = pageRect($('.build .lead'));
-  if (oneColumn) {
-    // Down the margins, and across the page only behind the clips
-    const last = steps[4];
-    add(rim + 3, last.b + 40, 30);
-    add(rim, buildLead.y, 30);
-    v.forEach((c, i) => {
-      const from = i % 2 ? width - rim : rim;
-      const to = width - from;
-      add(from, c.y - 10, -30);
-      add(from, c.y + c.h * 0.2, -50);
-      add(width / 2, c.y + c.h * 0.5, -80);
-      add(to, c.y + c.h * 0.8, -50);
-      add(to, c.b + 60, 24);
-      if (v[i + 1]) add(to, (c.b + v[i + 1].y) / 2 + 40, 24);
-    });
-    add(width - rim, v[2].b + 400, 24);
-  } else {
-    const heading = pageRect($('.build h2'));
-    const gutter = pageRect($('.nexus .case-text > div')).x - 44;
-    add(width * 0.7, heading.y - 90, 30);
-    add(width * 0.87, heading.y + heading.h * 0.4, 30);
-    add(width * 0.93, buildLead.b - 10, 30);
-    // Nexus: in at the right, behind the clip, out at the left, then along the gap under it
-    add(v[0].r + width * 0.02, v[0].y + v[0].h * 0.2, -50);
-    add(v[0].x + v[0].w * 0.6, v[0].y + v[0].h * 0.5, -80);
-    add(v[0].x - width * 0.022, v[0].y + v[0].h * 0.78, -50);
-    add(v[0].x + v[0].w * 0.05, v[0].b + 44, 30);
-    add(gutter - 90, v[0].b + 54, 50);
-    add(gutter, v[0].b + 150, 36);
-    const nexusText = pageRect($('.nexus .case-text'));
-    add(gutter + 4, nexusText.y + nexusText.h * 0.62, 36);
-    add(gutter + 14, nexusText.b + 14, 36);
-    // 3 Beans: behind the clip on the right
-    add(width * 0.54, v[1].y - 84, 10);
-    add(width * 0.65, v[1].y - 40, -55);
-    add(v[1].x + v[1].w * 0.72, v[1].y + v[1].h * 0.4, -80);
-    add(v[1].x + v[1].w * 0.2, v[1].b - v[1].h * 0.12, -80);
-    add(v[1].x - width * 0.03, v[1].b + 36, -50);
-    // DevHub: over the corner, behind the clip, then out above the text
-    add(width * 0.2, v[2].y - 70, 20);
-    add(v[2].x - width * 0.02, v[2].y + v[2].h * 0.3, -50);
-    add(v[2].x + v[2].w * 0.4, v[2].y + v[2].h * 0.62, -80);
-    add(v[2].r + width * 0.03, v[2].y + v[2].h * 0.2, -45);
-    add(width * 0.8, v[2].y + 10, 40);
-    add(width - 30, v[2].y + v[2].h * 0.4, 36);
-    add(width - 34, v[2].b + 120, 36);
-    add(width - 28, v[2].b + 330, 36);
-  }
+  // Behind something solid, from one side to the other
+  const behind = (b, from) => {
+    const out = phone ? 6 : width * 0.022;
+    const start = from === 'left' ? b.x - out : b.r + out;
+    const end = from === 'left' ? b.r + out : b.x - out;
+    add(start, b.y + b.h * 0.2, -50);
+    add((start + end) / 2, b.y + b.h * 0.5, -80);
+    add(end, b.y + b.h * 0.8, -50);
+  };
 
-  // Reach: a dead straight run. Its length is the bar in the chart.
-  const reach = pageRect($('.reach'));
-  const bar = pageRect($('.scale'));
-  const barY = bar.y + bar.h / 2;
-  const h2 = pageRect($('.reach h2'));
-  if (phone) {
-    add(width - 9, reach.y - 40, 30);
-    add(width - 10, h2.b - 20, 30);
-    add(width * 0.82, barY - 44, 30);
-    add(width * 0.4, barY - 38, 30);
-    add(12, barY - 26, 28);
-  } else {
-    add(width * 0.93, reach.y + 60, 34);
-    add(width * 0.84, h2.y + h2.h * 0.7, 40);
-    add(width * 0.45, barY - 62, 36);
-    add(bar.x - 6, barY - 52, 32);
-    add(bar.x - 40, barY - 18, 30);
-  }
-  for (let i = 0; i <= 8; i++) add(bar.x + bar.w * (i / 8), barY, 30);
+  // The last stretch: around the link and under it. The needle rests there, pointing right.
+  const finish = (selector, from = 'right') => {
+    const link = box(selector);
+    const block = selector === '.email' ? link : box('.onward p');
+    const under = link.b + (phone ? 10 : 16);
+    if (oneColumn) {
+      if (from === 'right') {
+        add(right, block.y - 90);
+        add(width * 0.62, block.y - 34, 28);
+      }
+      if (from === 'middle') add(width * 0.3, block.y - 34, 28);
+      add(left + 2, block.y + 4, 28);
+    } else {
+      if (from === 'right') add(width * 0.5, block.y - 40);
+      else if (points.at(-1).x > link.x) add(link.x + 40, block.y - 50);
+      add(link.x - 18, block.y - 12);
+      add(link.x - 44, (block.y + link.b) / 2);
+    }
+    const end = Math.min(link.w * 0.94, width - link.x - (phone ? 90 : 170));
+    add(link.x + 4, under);
+    for (let i = 1; i <= 4; i++) add(link.x + end * (i / 4), under + Math.sin(i * 1.7) * 3);
+  };
 
-  // Writing: down the right side, then behind the ghostwriting panel
-  const reachText = pageRect($('.reach-text'));
-  const main = pageRect($('.post-main'));
-  const ghost = pageRect($('.ghost'));
-  const side = phone ? width - 9 : width - Math.max(30, width * 0.03);
-  add(side, barY + (phone ? 40 : 60), 30);
-  add(side - (phone ? 2 : 12), reachText.y + 40, 30);
-  add(side, reachText.b + 60, 30);
-  add(side - (phone ? 3 : 26), main.y - 60, 30);
-  if (!phone) loop(width * 0.915, main.y + main.h * 0.55, 56, 0, 1, 24);
-  add(side, ghost.y - 90, 20);
-  add(ghost.r + (phone ? 4 : 24), ghost.y + ghost.h * 0.16, -50);
-  add(ghost.r - 90, ghost.y + ghost.h * 0.42, -80);
-  add(ghost.x + ghost.w * 0.4, ghost.y + ghost.h * 0.6, -80);
-  add(phone ? 10 : ghost.x - width * 0.024, ghost.b - 30, -50);
+  // Each page opens with the thread drawing something in the empty box beside the heading
+  const d = $('.drawing') && box('.drawing');
+  const at = (x, y) => [d.x + d.w * x, d.y + d.h * y];
 
-  // Guides: a washing line that every cover hangs from
-  const guideHeading = pageRect($('.guides h2'));
-  const covers = [...document.querySelectorAll('.line li')].map(pageRect);
-  add(phone ? 9 : width * 0.025, guideHeading.y, 30);
-  if (phone) {
-    const pin = (c, f = 0.5) => add(c.x + c.w * f, c.y + 9, 30);
-    add(9, covers[0].y - 50, 30);
-    pin(covers[0]);
-    pin(covers[1]);
-    add(width - 8, covers[1].y + 60, 30);
-    add(width - 8, covers[1].b - 20, 30);
-    add(width - 14, covers[3].y - 26, 30);
-    pin(covers[3]);
-    pin(covers[2]);
-    add(8, covers[2].y + 60, 30);
-    add(8, covers[2].b - 20, 30);
-    add(14, covers[4].y - 22, 30);
-    pin(covers[4]);
-    add(width * 0.8, covers[4].y + 26, 30);
-    add(width - 10, covers[4].y + 110, 30);
-  } else {
-    add(-60, covers[0].y - 70, 30);
-    covers.forEach((c) => add(c.x + c.w / 2, c.y + 13, 30));
-    add(width + 50, covers[4].y - 40, 30);
-    add(width + 60, covers[4].b, 30);
-  }
+  const pages = {
+    /* Home: behind the photo, past the five jobs, behind the clip, into the chart */
+    home() {
+      const me = box('.card');
+      const mx = (f) => me.x + me.w * f;
+      const my = (f) => me.y + me.h * f;
+      const out = phone ? me.x - 9 : Math.min(me.w * 0.17, 70);
+      add(width + 160, my(0.08), -60);
+      add(me.r + out * 0.6, my(0.2), -60);
+      add(mx(0.5), my(0.44), -80);
+      add(me.x - out * 0.7, my(0.62), -50);
+      add(me.x - out, my(0.82), 0);
+      add(me.x - out * 0.3, my(1) + 6, 34);
+      add(mx(0.3), me.b + (phone ? 24 : 40), 40);
 
-  // Experience, then an underline for the email address, where the needle rests
-  const jobs = pageRect($('.jobs'));
-  const contact = pageRect($('.contact h2'));
-  const email = pageRect($('.email'));
-  const under = email.b + (phone ? 12 : 20);
-  add(side, jobs.y - (phone ? 90 : 190), 30);
-  if (oneColumn) {
-    add(width - rim, jobs.y + jobs.h * 0.5, 30);
-    add(width - rim, contact.y - 60, 30);
-    add(width - rim, email.y - 40, 30);
-    add(width * 0.6, email.y - 26, 28);
-    add(rim + 2, email.y + 4, 28);
-  } else {
-    add(width * 0.8, jobs.y - 70, 30);
-    add(width * 0.685, jobs.y + 30, 30);
-    add(width * 0.68, jobs.b - 60, 30);
-    add(width * 0.88, contact.y - 40, 34);
-    loop(width * 0.82, contact.y + contact.h * 0.62, 96, 0, 1, 24);
-    add(width * 0.5, email.y - 34, 30);
-    add(email.x - 20, email.y - 10, 30);
-    add(email.x - 44, email.y + email.h * 0.6, 30);
-  }
-  const end = phone ? Math.min(email.w, width - 100) : email.w * 0.94;
-  add(email.x + 4, under, 30);
-  for (let i = 1; i <= 4; i++) add(email.x + end * (i / 4), under + Math.sin(i * 1.7) * 3, 30);
+      const lead = box('.path .lead');
+      const steps = boxes('.step');
+      if (phone) {
+        const x = steps[0].x - 44;
+        add(width * 0.8, me.b + 32, 40);
+        add(width - 11, me.b + 90);
+        add(width - 10, lead.y + lead.h * 0.4);
+        add(width - 14, lead.b + 6);
+        add(width * 0.8, lead.b + 42);
+        add(width * 0.4, lead.b + 44);
+        steps.forEach((s, i) => {
+          add(x - 4, s.y + 6);
+          loop(x + 4, s.y + 58, 17, Math.PI, i % 2 ? 1 : -1, 26);
+          add(x + (i % 2 ? 9 : -7), s.y + s.h * 0.75);
+        });
+      } else {
+        add(mx(0.85), me.b + 74, 50);
+        add(width * 0.8, lead.y - 10, 50);
+        add(width * 0.6, lead.b + 40, 40);
+        // The space opposite each step is empty, so the cord swings out there and loops
+        steps.forEach((s, i) => {
+          const onLeft = i % 2 === 0;
+          const r = i === 3 ? width * 0.062 : width * 0.04;
+          const x = onLeft ? width * 0.7 : width * 0.31;
+          const y = s.y + s.h * 0.42;
+          loop(x, y, r, -Math.PI / 2, onLeft ? 1 : -1, 24);
+          add(onLeft ? x + r * 0.9 : x - r * 0.9, y + r * 1.25, 40);
+        });
+      }
 
+      const clip = box('.feature video');
+      const text = box('.feature-text');
+      if (oneColumn) {
+        add(left + 3, steps[4].b + 30);
+        behind(clip, 'left');
+        add(right, text.y);
+        add(right, text.b);
+      } else {
+        add(clip.r + width * 0.05, clip.y - 70);
+        behind(clip, 'right');
+        add(clip.x + 20, clip.b + 54);
+        add(width * 0.5, clip.b + 84);
+      }
+
+      // Reach: a dead straight run. Its length is the bar in the chart.
+      const reach = box('.reach');
+      const h2 = box('.reach h2');
+      const bar = box('.scale');
+      const barY = bar.y + bar.h / 2;
+      if (phone) {
+        add(width - 9, reach.y - 40);
+        add(width - 10, h2.b - 20);
+        add(width * 0.82, barY - 44);
+        add(width * 0.4, barY - 38);
+        add(12, barY - 26, 28);
+      } else {
+        add(width * 0.93, reach.y + 60, 34);
+        add(width * 0.84, h2.y + h2.h * 0.7, 40);
+        add(width * 0.45, barY - 62, 36);
+        add(bar.x - 6, barY - 52, 32);
+        add(bar.x - 40, barY - 18);
+      }
+      for (let i = 0; i <= 8; i++) add(bar.x + bar.w * (i / 8), barY);
+      add(side, barY + (phone ? 40 : 60));
+      add(side - (phone ? 2 : 12), reach.b - reach.h * 0.25);
+      add(side, reach.b + 30);
+      if (!phone) loop(width * 0.86, reach.b + 150, Math.min(76, width * 0.05), 0, 1, 24);
+      finish('.onward a');
+    },
+
+    /* About: behind the photo, then beside the tools */
+    about() {
+      const me = box('.card');
+      const text = box('.about-text');
+      const tools = box('.tools');
+      if (phone) {
+        add(width + 100, me.y + me.h * 0.05, -60);
+        behind(me, 'right');
+        add(left, me.b + 40);
+        add(left, tools.b);
+        finish('.onward a', 'left');
+        return;
+      }
+      const gap = (me.r + text.x) / 2;
+      const heading = box('.tools h2');
+      add(-160, me.y + me.h * 0.1, -60);
+      add(me.x - 26, me.y + me.h * 0.2, -60);
+      add(me.x + me.w * 0.5, me.y + me.h * 0.42, -80);
+      add(gap - 6, me.y + me.h * 0.62, -40);
+      add(gap, me.y + me.h * 0.82, 20);
+      add(gap + 4, Math.max(me.b, text.b) + 10);
+      if (oneColumn) {
+        add(right - 20, tools.y - 10);
+        add(right, heading.b);
+      } else {
+        add(width * 0.62, heading.y + heading.h * 0.4);
+        loop(width * 0.8, heading.y + heading.h * 0.5, Math.min(84, width * 0.055), -Math.PI / 2, 1, 24);
+        add(width * 0.93, heading.b + 90);
+      }
+      add(side, tools.b - 60);
+      finish('.onward a');
+    },
+
+    /* Services: five loops for the five jobs */
+    services() {
+      add(width + 160, d.y + d.h * 0.5);
+      add(d.r + 20, d.y + d.h * 0.72);
+      for (let i = 0; i < 5; i++) {
+        const big = i === 1; // the second job from the right is Build
+        const r = d.w * (big ? 0.14 : 0.092);
+        loop(d.r - d.w * (0.09 + i * 0.2), d.y + d.h * 0.72 - r * 0.86, r, Math.PI / 2, 1, 24);
+      }
+      add(d.x - (phone ? 6 : 30), d.y + d.h * 0.74);
+
+      const clip = box('.offer video');
+      const text = box('.offer-text');
+      const panel = box('section.panel');
+      const others = boxes('.others > div');
+      if (oneColumn) {
+        add(left, d.b + 30);
+        behind(clip, 'left');
+        add(right, text.y);
+        add(right, text.b);
+        behind(panel, 'right');
+        if (phone) add(left, others[0].y);
+        else {
+          const mid = (others[0].r + others[1].x) / 2;
+          add(left + 30, panel.b + 26);
+          add(mid - 40, others[0].y - 34);
+          add(mid, others[0].y + 30);
+          add(mid, others[2].b);
+        }
+        add(left, others[3].b);
+        finish('.onward a', 'left');
+        return;
+      }
+      add(width * 0.46, d.b + 30);
+      add(clip.r + width * 0.03, clip.y - 24, 0);
+      behind(clip, 'right');
+      add(clip.x - 26, clip.b + 50, -20);
+      behind(panel, 'left');
+      const mid = width / 2;
+      const r = Math.min(70, width * 0.045);
+      add(width * 0.8, panel.b + 60);
+      add(mid + 40, others[0].y + 4);
+      loop(mid, others[0].y + others[0].h * 0.55, r, -Math.PI / 2, -1, 24);
+      add(mid - r * 0.8, (others[0].b + others[2].y) / 2);
+      loop(mid, others[2].y + others[2].h * 0.5, r, -Math.PI / 2, 1, 24);
+      add(mid + r * 0.6, others[2].b + 30);
+      finish('.onward a', 'right');
+    },
+
+    /* Projects: one line that reads < / > */
+    projects() {
+      add(width + 160, d.y + d.h * 0.02);
+      add(...at(1.02, 0.03));
+      add(...at(0.93, 0.05), -20);
+      stitch([
+        [at(0.73, 0.16), at(0.98, 0.5), at(0.73, 0.84)],
+        [at(0.41, 0.97), at(0.59, 0.03)],
+        [at(0.27, 0.16), at(0.02, 0.5), at(0.27, 0.84)],
+      ]);
+      add(...at(0.5, 0.9), -60);
+      add(...at(0.84, 0.9), -24);
+      add(...at(0.93, 1.0), 14);
+      const v = boxes('.case video');
+      if (oneColumn) {
+        add(right, Math.min(d.b + 60, v[0].y - 20));
+        v.forEach((c, i) => {
+          const from = i % 2 ? 'left' : 'right';
+          behind(c, from);
+          const to = from === 'right' ? left : right;
+          add(to, c.b + 60, 24);
+          if (v[i + 1]) add(to, (c.b + v[i + 1].y) / 2 + 40, 24);
+        });
+        add(left, box('.more').b);
+        finish('.onward a', 'left');
+        return;
+      }
+      const text = box('.nexus .case-text');
+      const gutter = box('.nexus .case-text > div').x - 44;
+            add(v[0].r + width * 0.012, v[0].y - 24, 0);
+      // Nexus: in at the right, behind the clip, out at the left, then along the gap under it
+      behind(v[0], 'right');
+      add(v[0].x + v[0].w * 0.05, v[0].b + 44);
+      add(gutter - 90, v[0].b + 54, 50);
+      add(gutter, v[0].b + 150, 36);
+      add(gutter + 4, text.y + text.h * 0.62, 36);
+      add(gutter + 14, text.b + 14, 36);
+      // 3 Beans: behind the clip on the right
+      add(width * 0.54, v[1].y - 84, 10);
+      add(width * 0.65, v[1].y - 40, -55);
+      add(v[1].x + v[1].w * 0.72, v[1].y + v[1].h * 0.4, -80);
+      add(v[1].x + v[1].w * 0.2, v[1].b - v[1].h * 0.12, -80);
+      add(v[1].x - width * 0.03, v[1].b + 36, -50);
+      // DevHub: over the corner, behind the clip, then out above the text
+      add(width * 0.2, v[2].y - 70, 20);
+      add(v[2].x - width * 0.02, v[2].y + v[2].h * 0.3, -50);
+      add(v[2].x + v[2].w * 0.4, v[2].y + v[2].h * 0.62, -80);
+      add(v[2].r + width * 0.03, v[2].y + v[2].h * 0.2, -45);
+      add(width * 0.8, v[2].y + 10, 40);
+      add(side, v[2].y + v[2].h * 0.4, 36);
+      add(side, box('.more').b, 36);
+      finish('.onward a');
+    },
+
+    /* Experience: a staircase, then a loop at every job */
+    experience() {
+      const stairs = [[width + 160, d.y + d.h * 0.06], at(0.78, 0.06)];
+      for (let i = 1; i <= 3; i++) stairs.push(at(1.04 - i * 0.26, 0.06 + i * 0.29), at(0.78 - i * 0.26, 0.06 + i * 0.29));
+      stairs[1] = at(0.78, 0.06);
+      stairs[2] = at(0.78, 0.35);
+      stairs[3] = at(0.52, 0.35);
+      stairs[4] = at(0.52, 0.64);
+      stairs[5] = at(0.26, 0.64);
+      stairs[6] = at(0.26, 0.93);
+      stairs[7] = at(0.02, 0.93);
+      lines(stairs);
+      const list = box('.timeline');
+      const jobs = boxes('.timeline li');
+      const r = phone ? 15 : Math.min(54, width * 0.035);
+      const x = phone ? list.x + 16 : list.x + width * 0.04;
+      if (!phone) add(width * 0.3, list.y - 70);
+      jobs.forEach((job, i) => {
+        add(x - r * 0.4, job.y - (phone ? 18 : 26));
+        loop(x, job.y + (phone ? 20 : 26), r, -Math.PI / 2, i % 2 ? 1 : -1, 24);
+        add(x + (i % 2 ? r : -r) * 0.5, job.y + Math.max(job.h * 0.7, r + 34));
+      });
+      if (oneColumn) {
+        const certs = box('.certs');
+        add(left, certs.y - 6);
+        add(left, certs.b);
+      }
+      finish('.onward a', 'left');
+    },
+
+    /* Blog: a line of handwriting with a stroke under it */
+    blog() {
+      const base = d.y + d.h * 0.66;
+      add(width + 160, base - d.h * 0.2);
+      add(d.r + 24, base);
+      // Letters lean right, so the top of each loop sits right of its foot
+      [0.2, 0.2, 0.52, 0.2, 0.36, 0.2, 0.58].forEach((tall, i) => {
+        const foot = d.r - d.w * (0.06 + i * 0.137);
+        const h = d.h * tall;
+        const half = d.w * 0.042;
+        const z = 24 + i;
+        add(foot, base, z);
+        add(foot - half * 0.9, base - h * 0.42, z + 10);
+        add(foot + half * 0.2 + h * 0.1, base - h, z + 18);
+        add(foot + half * 1.25 + h * 0.06, base - h * 0.62, z + 24);
+        add(foot - half * 0.5, base - h * 0.06, z + 30);
+      });
+      add(d.x - d.w * 0.01, base + d.h * 0.1, 40);
+      add(d.x + d.w * 0.12, base + d.h * 0.24, 44);
+      add(d.x + d.w * 0.6, base + d.h * 0.2, 44);
+      add(d.r, base + d.h * 0.26, 40);
+      const panel = box('.lead-article');
+      const list = box('.articles');
+      add(side, panel.y - 40, 10);
+      behind(panel, 'right');
+      add(left, list.y);
+      add(left, list.b);
+      finish('.onward a', 'left');
+    },
+
+    /* Guides: a washing line that every cover hangs from */
+    guides() {
+      const covers = boxes('.line li');
+      if (phone) {
+        const pin = (c, f = 0.5) => add(c.x + c.w * f, c.y + 9);
+        add(-60, covers[0].y - 70);
+        add(20, covers[0].y - 34);
+        pin(covers[0]);
+        pin(covers[1]);
+        add(width - 8, covers[1].y + 60);
+        add(width - 8, covers[1].b - 20);
+        add(width - 14, covers[3].y - 26);
+        pin(covers[3]);
+        pin(covers[2]);
+        add(8, covers[2].y + 60);
+        add(8, covers[2].b - 20);
+        add(14, covers[4].y - 22);
+        pin(covers[4]);
+        add(width * 0.8, covers[4].y + 26);
+        add(right, covers[4].y + 110);
+      } else {
+        add(-60, covers[0].y - 70);
+        covers.forEach((c) => add(c.x + c.w / 2, c.y + 13));
+        add(width + 50, covers[4].y - 40);
+        add(width + 60, covers[4].b);
+        add(width * 0.93, covers[4].b + 110);
+        if (!oneColumn) loop(width * 0.8, covers[4].b + 190, Math.min(80, width * 0.05), 0, 1, 24);
+      }
+      finish('.onward a');
+    },
+
+    /* Contact: an envelope, then the line under the address */
+    contact() {
+      lines([[width + 160, d.y - 10], at(0.93, 0.08), at(0.5, 0.56), at(0.07, 0.08), at(0.07, 0.92), at(0.93, 0.92), at(0.93, 0.08), at(0.07, 0.08), [d.x - (phone ? 12 : 34), d.y + d.h * 0.3]]);
+      if (phone) add(left, d.b);
+      else add(d.x - (oneColumn ? 26 : 50), d.b - 10);
+      finish('.email', phone ? 'left' : oneColumn ? 'middle' : 'right');
+    },
+
+    /* Articles: down the margin, so nothing crosses the reading */
+    article() {
+      const article = box('article');
+      add(width + 120, article.y + 20);
+      add(side, article.y + 110);
+      if (!oneColumn) loop(width * 0.92, article.y + 260, Math.min(64, width * 0.04), 0, 1, 24);
+      add(side, article.y + article.h * 0.6);
+      add(side - (phone ? 1 : 16), article.b - 40);
+      finish('.onward a');
+    },
+  };
+
+  pages[document.body.dataset.page]();
   return points;
 }
 
@@ -418,7 +648,7 @@ export async function startThread({ calm }) {
     transparent: true, depthWrite: false, side: T.DoubleSide,
     uniforms: { end: { value: 0 } },
     vertexShader: 'attribute vec2 side; varying vec2 s; void main(){ s = side; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float end; varying vec2 s; void main(){ float d = 1.0 - s.x * s.x; gl_FragColor = vec4(0.03, 0.06, 0.16, 0.34 * d * d * smoothstep(end, end - 14.0, s.y)); }',
+    fragmentShader: 'uniform float end; varying vec2 s; void main(){ float d = 1.0 - s.x * s.x; gl_FragColor = vec4(0.008, 0.015, 0.04, 0.6 * d * d * smoothstep(end, end - 14.0, s.y)); }',
   });
   const blocker = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
 
@@ -448,7 +678,7 @@ export async function startThread({ calm }) {
     cord.renderOrder = 2;
     group.add(cord, shadow);
 
-    document.querySelectorAll('[data-solid], .ghost').forEach((element) => {
+    document.querySelectorAll('[data-solid]').forEach((element) => {
       const r = pageRect(element);
       const plane = new T.Mesh(new T.PlaneGeometry(r.w, r.h), blocker);
       plane.position.set(r.x + r.w / 2, -(r.y + r.h / 2), 0);
@@ -477,7 +707,9 @@ export async function startThread({ calm }) {
     const { made } = world;
     const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 40;
     if (bottom) return made.rings;
-    const goal = scrollY + innerHeight * 0.7;
+    // A drawing at the top of a page is finished before anyone scrolls
+    const opening = scrollY < 8 && $('.drawing') ? Math.min(innerHeight, pageRect($('.drawing')).b) : 0;
+    const goal = Math.max(opening, scrollY + innerHeight * 0.7);
     let a = 0;
     let b = made.rings;
     while (a < b) {
@@ -518,7 +750,12 @@ export async function startThread({ calm }) {
     last = now;
     const gap = target() - head;
     // The cord only ever grows. It eases towards the needle's target.
-    if (gap > 0.5) head += Math.max(0.5, gap * (1 - Math.exp(-dt / 230)));
+    // It has a top speed while the page is still, so the opening drawing can be watched.
+    if (gap > 0.5) {
+      const step = Math.max(0.5, gap * (1 - Math.exp(-dt / 230)));
+      const limit = scrollY < 8 ? (dt * 1.9) / world.made.perRing : Infinity;
+      head = Math.min(head + Math.min(step, limit), world.made.rings);
+    }
     draw();
     if (gap > 0.5 || now < awakeUntil) requestAnimationFrame(frame);
     else { running = false; last = 0; }

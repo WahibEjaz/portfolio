@@ -1,4 +1,4 @@
-// Small page features: playing clips when they are on screen, copying the email, and loading the thread.
+// Small page features: playing clips when they are on screen, the menu, copying the email, and loading the thread.
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,10 +33,25 @@ if (calm) {
   });
 }
 
-/* ---------- Copy email ---------- */
+/* ---------- Menu on small screens ---------- */
+
+const root = document.documentElement;
+const menuButton = document.querySelector('.menu-button');
+const setMenu = (open) => {
+  root.classList.toggle('menu-open', open);
+  menuButton.setAttribute('aria-expanded', open);
+};
+menuButton.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+document.querySelectorAll('#menu a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); menuButton.focus(); }
+});
+matchMedia('(min-width: 981px)').addEventListener('change', () => setMenu(false));
+
+/* ---------- Copy email, on the contact page ---------- */
 
 const copy = document.getElementById('copy');
-copy.addEventListener('click', async () => {
+copy?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText('wahibijaz123@gmail.com');
     copy.textContent = 'Copied';

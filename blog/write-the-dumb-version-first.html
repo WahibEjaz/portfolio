@@ -6,26 +6,37 @@
   <title>Write the dumb version first | Wahib Ejaz</title>
   <meta name="description" content="&quot;Reusable from day one&quot; is probably the rule that wastes the most hours.">
   <link rel="canonical" href="https://wahibejaz.vercel.app/blog/write-the-dumb-version-first.html">
-  <meta property="og:title" content="Write the dumb version first">
+  <meta property="og:title" content="Write the dumb version first | Wahib Ejaz">
   <meta property="og:description" content="&quot;Reusable from day one&quot; is probably the rule that wastes the most hours.">
   <meta property="og:type" content="article">
+  <meta property="og:url" content="https://wahibejaz.vercel.app/blog/write-the-dumb-version-first.html">
   <meta property="og:image" content="https://wahibejaz.vercel.app/images/share.jpg">
-  <meta name="theme-color" content="#e2e6eb">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b1224">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
 </head>
-<body class="article-page">
+<body class="article-page" data-page="article">
+  <a class="skip" href="#main">Skip to the page</a>
   <header class="top">
-    <a class="name" href="../">Wahib Ejaz</a>
-    <nav aria-label="Main">
-      <a href="../#build">Websites</a>
-      <a href="../#blog">Blog</a>
-      <a href="../#guides">Guides</a>
-      <a href="../#experience">Experience</a>
+    <a class="name" href="/">Wahib Ejaz</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="open"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></svg> Menu</span><span class="close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg> Close</span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="/about/">About</a>
+      <a href="/services/">Services</a>
+      <a href="/projects/">Projects</a>
+      <a href="/experience/">Experience</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/guides/">Guides</a>
+      <a class="button small" href="/contact/">Contact</a>
     </nav>
-    <a class="button small" href="mailto:wahibijaz123@gmail.com">Email me</a>
   </header>
-  <main>
+
+  <!-- The red thread is drawn in here by js/thread.js -->
+  <div class="thread" aria-hidden="true"></div>
+
+  <main id="main">
     <article>
       <h1>Write the dumb version first</h1>
       <p class="when"><time datetime="2026-12-23">23 December 2026</time>. First posted on <a href="https://www.linkedin.com/in/wahib-ejaz-63b7b2315">my LinkedIn</a>.</p>
@@ -37,11 +48,17 @@
       <p>Write the dumb, concrete version first. Hardcode it. Ship it.</p>
       <p>Pull out the abstraction once you've written the same logic three times. Not before you've written it once.</p>
     </article>
-    <aside class="next">
+    <aside class="onward">
       <p>Read next</p>
-      <a href="stop-explaining-your-project-to-claude-code.html">Stop explaining your project to Claude Code</a>
-      <p class="links"><a class="text-link" href="../#blog">All articles</a></p>
+      <a href="/blog/stop-explaining-your-project-to-claude-code.html">Stop explaining your project to Claude Code</a>
     </aside>
   </main>
+
+  <footer class="foot">
+    <p>Wahib Ejaz, Lahore</p>
+    <p class="links"><a href="mailto:wahibijaz123@gmail.com">Email</a> <a href="https://www.linkedin.com/in/wahib-ejaz-63b7b2315">LinkedIn</a> <a href="https://github.com/WahibEjaz">GitHub</a> <a href="https://wahibejaz.gumroad.com">Gumroad</a></p>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

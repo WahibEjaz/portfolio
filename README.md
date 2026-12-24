@@ -2,7 +2,9 @@
 
 Live at https://wahibejaz.vercel.app
 
-One red thread connects the five parts of my work: finding clients, writing, social media, web development and digital products. The thread is a real 3D cord. It passes behind the project clips and my framed photo, becomes the bar in the chart, holds up the guides and ends as the underline of my email address.
+A dark, eight page portfolio: Home, About, Services, Projects, Experience, Blog, Guides and Contact.
+
+One red thread runs through all of them. It is a real 3D cord that draws something different at the top of each page (a `</>` on Projects, a staircase on Experience, handwriting on Blog, an envelope on Contact), passes behind the project clips and my photo, holds up the guides, and ends as the underline of the link to the next page.
 
 Plain HTML, CSS and JavaScript, with three.js for the thread. There is no build step.
 
@@ -16,21 +18,22 @@ Then open http://localhost:8000. Opening the file directly will not work, becaus
 
 ## Files
 
-- `index.html` has all the text and links
+- `index.html` is the home page. Every other page is a folder with its own `index.html`, such as `about/index.html`
+- The header and footer are repeated in each page, so change them in every file
 - `styles.css` has the layout. Colours, spacing and fonts are variables at the top
-- `js/main.js` plays the clips on screen, copies the email and loads the thread
-- `js/thread.js` draws the thread. `route()` holds the points it passes through, measured from the page
+- `js/main.js` plays the clips on screen, opens the menu on phones, copies the email and loads the thread
+- `js/thread.js` draws the thread. `route()` holds the points it passes through on each page
 - `js/three.js` is a trimmed copy of three.js (MIT License)
-- `blog` has one page per article
+- `blog` has the blog page and one file per article
 - `video` and `images` hold the project clips, guide covers and photo
 
 ## How the thread works
 
 1. `route()` lists points in page pixels. Each one also has a depth: below 0 is behind the page, above 0 is in front.
 2. `buildCord()` turns the points into a smooth curve and wraps three twisted strands around it.
-3. Every clip and the picture frame get an invisible copy in the 3D scene. The cord disappears behind them where its depth is below 0.
+3. Every clip, panel and the photo card get an invisible copy in the 3D scene. The cord disappears behind them where its depth is below 0.
 4. The canvas moves with the scroll in the same frame as the drawing, so the cord stays locked to the page.
 
 It only draws while something changes, to save battery. If the browser has no WebGL, the page works without the thread. If the visitor asks for less motion, the thread is shown fully drawn and the clips do not autoplay.
 
-The font is Hanken Grotesk, under the SIL Open Font License.
+The font is Hanken Grotesk (SIL Open Font License). Icons are from Phosphor (MIT License) and Simple Icons (CC0).
