@@ -14,6 +14,7 @@ import * as T from './three.js';
 
 const RED = '#f22a1b';
 const OVERSCAN = 0.3; // extra canvas above and below the screen, as a share of its height
+const STRIP = 200; // the page is split into strips this tall, so only the cord near the screen is drawn
 
 const layer = document.querySelector('.thread');
 const $ = (selector) => document.querySelector(selector);
@@ -31,7 +32,7 @@ function route(width) {
   const rim = phone ? 8 : width * 0.022; // the thread's place in the page margin
   const left = rim;
   const right = width - rim;
-  const side = phone ? width - 9 : width - Math.max(30, width * 0.03);
+  const side = phone ? width - 9 : oneColumn ? width - 20 : width - Math.max(30, width * 0.03);
   const points = [];
   const add = (x, y, z = 30) => points.push(new T.Vector3(x, y, z));
   const box = (selector) => pageRect($(selector));
@@ -108,6 +109,7 @@ function route(width) {
       }
       if (from === 'middle') add(width * 0.3, block.y - 34, 28);
       add(left + 2, block.y + 4, 28);
+      add(left + 1, link.b - 12, 28);
     } else {
       if (from === 'right') add(width * 0.5, block.y - 40);
       else if (points.at(-1).x > link.x) add(link.x + 40, block.y - 50);
@@ -171,7 +173,8 @@ function route(width) {
       const clip = box('.feature video');
       const text = box('.feature-text');
       if (oneColumn) {
-        add(left + 3, steps[4].b + 30);
+        if (!phone) add(width * 0.5, steps[4].b + 28);
+        add(left + 3, steps[4].b + (phone ? 30 : 46));
         behind(clip, 'left');
         add(right, text.y);
         add(right, text.b);
@@ -202,7 +205,7 @@ function route(width) {
       }
       for (let i = 0; i <= 8; i++) add(bar.x + bar.w * (i / 8), barY);
       add(side, barY + (phone ? 40 : 60));
-      add(side - (phone ? 2 : 12), reach.b - reach.h * 0.25);
+      add(side - (phone ? 2 : oneColumn ? 0 : 12), reach.b - reach.h * 0.25);
       add(side, reach.b + 30);
       if (!phone) loop(width * 0.86, reach.b + 150, Math.min(76, width * 0.05), 0, 1, 24);
       finish('.onward a');
@@ -228,14 +231,20 @@ function route(width) {
       add(me.x + me.w * 0.5, me.y + me.h * 0.42, -80);
       add(gap - 6, me.y + me.h * 0.62, -40);
       add(gap, me.y + me.h * 0.82, 20);
-      add(gap + 4, Math.max(me.b, text.b) + 10);
       if (oneColumn) {
-        add(right - 20, tools.y - 10);
-        add(right, heading.b);
+        add(gap, tools.y - 40);
+        add(gap + 70, tools.y + 34);
+        add(width * 0.66, tools.y + 38);
+        add(side - 16, tools.y + 56);
+        add(side, heading.b);
       } else {
+        add(gap + 4, tools.y + 10);
         add(width * 0.62, heading.y + heading.h * 0.4);
         loop(width * 0.8, heading.y + heading.h * 0.5, Math.min(84, width * 0.055), -Math.PI / 2, 1, 24);
-        add(width * 0.93, heading.b + 90);
+        // Clear of the last column of tools before going down
+        const edge = box('.tools ul').r + 24;
+        if (edge > width * 0.92) add(Math.min(edge, side), heading.b + 24);
+        else add(width * 0.93, heading.b + 90);
       }
       add(side, tools.b - 60);
       finish('.onward a');
@@ -250,14 +259,21 @@ function route(width) {
         const r = d.w * (big ? 0.14 : 0.092);
         loop(d.r - d.w * (0.09 + i * 0.2), d.y + d.h * 0.72 - r * 0.86, r, Math.PI / 2, 1, 24);
       }
-      add(d.x - (phone ? 6 : 30), d.y + d.h * 0.74);
+      if (phone || !oneColumn) add(d.x - (phone ? 6 : 30), d.y + d.h * 0.74);
 
       const clip = box('.offer video');
       const text = box('.offer-text');
       const panel = box('section.panel');
       const others = boxes('.others > div');
       if (oneColumn) {
-        add(left, d.b + 30);
+        const low = Math.max(d.b, box('.intro-text').b);
+        if (phone) add(left, d.b + 30);
+        else {
+          add(d.x - 14, d.y + d.h * 0.86);
+          add(d.x - 34, low + 8);
+          add(width * 0.3, low + 30);
+          add(left, low + 56);
+        }
         behind(clip, 'left');
         add(right, text.y);
         add(right, text.b);
@@ -268,9 +284,13 @@ function route(width) {
           add(left + 30, panel.b + 26);
           add(mid - 40, others[0].y - 34);
           add(mid, others[0].y + 30);
-          add(mid, others[2].b);
+          const end = Math.max(others[2].b, others[3].b);
+          add(mid, end - 20);
+          add(mid - 50, end + 32);
+          add(width * 0.24, end + 36);
+          add(left, end + 62);
         }
-        add(left, others[3].b);
+        if (phone) add(left, others[3].b);
         finish('.onward a', 'left');
         return;
       }
@@ -319,7 +339,7 @@ function route(width) {
       }
       const text = box('.nexus .case-text');
       const gutter = box('.nexus .case-text > div').x - 44;
-            add(v[0].r + width * 0.012, v[0].y - 24, 0);
+      add(v[0].r + width * 0.012, v[0].y - 24, 0);
       // Nexus: in at the right, behind the clip, out at the left, then along the gap under it
       behind(v[0], 'right');
       add(v[0].x + v[0].w * 0.05, v[0].b + 44);
@@ -338,7 +358,15 @@ function route(width) {
       add(v[2].x - width * 0.02, v[2].y + v[2].h * 0.3, -50);
       add(v[2].x + v[2].w * 0.4, v[2].y + v[2].h * 0.62, -80);
       add(v[2].r + width * 0.03, v[2].y + v[2].h * 0.2, -45);
-      add(width * 0.8, v[2].y + 10, 40);
+      const beside = box('.devhub .case-text');
+      if (beside.y < v[2].y + v[2].h * 0.36) {
+        // The text is as tall as the clip, so go up between them and over the heading
+        add(v[2].r + width * 0.028, beside.y + 24, 20);
+        add(v[2].r + width * 0.032, beside.y - 20, 30);
+        add(v[2].r + width * 0.075, beside.y - 44, 40);
+        add(width * 0.76, beside.y - 42, 40);
+        add(side, beside.y + 50, 36);
+      } else add(width * 0.8, v[2].y + 10, 40);
       add(side, v[2].y + v[2].h * 0.4, 36);
       add(side, box('.more').b, 36);
       add(side - 14, box('.university .lead').b, 36);
@@ -362,7 +390,12 @@ function route(width) {
       const jobs = boxes('.timeline li');
       const r = phone ? 15 : Math.min(54, width * 0.035);
       const x = phone ? list.x + 16 : list.x + width * 0.04;
-      if (!phone) add(width * 0.3, list.y - 70);
+      if (!phone) {
+        // Down past the buttons first, then left
+        const low = box('.intro-text').b;
+        if (low > d.b - 40) add(d.x - 12, low + 4);
+        add(width * 0.3, list.y - 70);
+      }
       jobs.forEach((job, i) => {
         add(x - r * 0.4, job.y - (phone ? 18 : 26));
         loop(x, job.y + (phone ? 20 : 26), r, -Math.PI / 2, i % 2 ? 1 : -1, 24);
@@ -469,11 +502,30 @@ function route(width) {
       finish('.email', phone ? 'left' : oneColumn ? 'middle' : 'right');
     },
 
+    /* Page not found: a tangle */
+    lost() {
+      add(width + 160, d.y + d.h * 0.12);
+      for (let i = 0; i <= 40; i++) {
+        const t = 0.55 + (i / 40) * Math.PI * 2;
+        add(...at(0.5 + Math.cos(t * 3) * 0.42, 0.5 + Math.sin(t * 4) * 0.42), 24 + Math.sin(t * 7) * 34);
+      }
+      finish('.onward a', oneColumn ? 'left' : 'right');
+    },
+
     /* Articles: down the margin, so nothing crosses the reading */
     article() {
       const article = box('article');
-      add(width + 120, article.y + 20);
-      add(side, article.y + 110);
+      if (oneColumn) {
+        add(width + 70, article.y + 12);
+        add(width + 26, article.y + 22);
+        add(width + 2, article.y + 60);
+        add(side, article.y + 120);
+        add(side, article.y + 210);
+        add(side, article.y + 330);
+      } else {
+        add(width + 120, article.y + 20);
+        add(side, article.y + 110);
+      }
       if (!oneColumn) loop(width * 0.92, article.y + 260, Math.min(64, width * 0.04), 0, 1, 24);
       add(side, article.y + article.h * 0.6);
       add(side - (phone ? 1 : 16), article.b - 40);
@@ -502,7 +554,7 @@ function buildCord(points, R) {
   curve.arcLengthDivisions = points.length * 40;
   const length = curve.getLength();
   const rings = Math.round(length / (R * 0.36));
-  const sides = 24;
+  const sides = R < 5 ? 15 : 21; // a thin cord on a phone needs fewer
   const twist = (Math.PI * 2) / (R * 9);
 
   const centres = curve.getSpacedPoints(rings);
@@ -587,7 +639,15 @@ function buildCord(points, R) {
   shadow.setAttribute('side', new T.BufferAttribute(shadowSide, 2));
   shadow.setIndex(new T.BufferAttribute(shadowIndex, 1));
 
-  return { cord, shadow, centres, lowest, rings, sides, perRing: length / rings };
+  // For every strip of the page: the first and last ring in it. draw() uses this to skip what is off screen.
+  const strips = [];
+  centres.forEach((c, i) => {
+    const n = Math.max(0, Math.floor(-c.y / STRIP));
+    strips[n] ??= [i, i];
+    strips[n][1] = i;
+  });
+
+  return { cord, shadow, centres, lowest, strips, rings, sides, perRing: length / rings };
 }
 
 // Fine diagonal fibres, drawn once on a small canvas
@@ -618,7 +678,7 @@ function fibreTexture() {
 /* ---------- Needle ---------- */
 
 function buildNeedle(R) {
-  const L = R * 11;
+  const L = R * 13;
   const profile = [[0, 0], [0.05, 0.02], [0.16, 0.16], [0.3, 0.42], [0.36, 0.7], [0.34, 0.86], [0.22, 0.97], [0, 1]]
     .map(([r, y]) => new T.Vector2(r * R * 1.15, y * L));
   const group = new T.Group();
@@ -687,7 +747,7 @@ export async function startThread({ calm }) {
     const width = document.documentElement.clientWidth;
     const height = innerHeight;
     const phone = width <= 720;
-    const R = phone ? 6 : Math.min(13, Math.max(9, width * 0.0078));
+    const R = phone ? 4.2 : Math.min(8.6, Math.max(6, width * 0.00515)); // half the cord's width
 
     if (world) {
       scene.remove(world.group);
@@ -752,8 +812,17 @@ export async function startThread({ calm }) {
   function draw() {
     const { made, cord, shadow, needle, over, height } = world;
     const ring = Math.max(1, Math.min(made.rings, Math.floor(head)));
-    cord.geometry.setDrawRange(0, ring * made.sides * 6);
-    shadow.geometry.setDrawRange(0, ring * 6);
+    const top = scrollY - over;
+    let from = ring;
+    let to = 0;
+    for (let n = Math.max(0, Math.floor(top / STRIP) - 1); n <= (top + height + over * 2) / STRIP + 1; n++) {
+      if (!made.strips[n]) continue;
+      from = Math.min(from, made.strips[n][0]);
+      to = Math.max(to, made.strips[n][1] + 1);
+    }
+    const count = Math.max(0, Math.min(to, ring) - from);
+    cord.geometry.setDrawRange(from * made.sides * 6, count * made.sides * 6);
+    shadow.geometry.setDrawRange(from * 6, count * 6);
     shadowMaterial.uniforms.end.value = ring;
 
     const tip = made.centres[ring];
@@ -762,7 +831,6 @@ export async function startThread({ calm }) {
     needle.position.copy(tip).addScaledVector(direction, needle.userData.length * 0.86);
 
     // Move the canvas and the camera together, so the cord never slides against the page
-    const top = scrollY - over;
     renderer.domElement.style.transform = `translate3d(0, ${top}px, 0)`;
     camera.top = -top;
     camera.bottom = -(top + height + over * 2);

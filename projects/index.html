@@ -3,19 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projects | Wahib Ejaz</title>
-  <meta name="description" content="Websites and web apps by Wahib Ejaz: Nexus Platform, 3 Beans, DevHub, Campus TechHub and more.">
+  <title>Web development projects | Wahib Ejaz</title>
+  <meta name="description" content="Websites and web apps by Wahib Ejaz, with live links and code: Nexus Platform in React, the 3 Beans restaurant page, DevHub, Campus TechHub and more.">
   <link rel="canonical" href="https://wahibejaz.vercel.app/projects/">
-  <meta property="og:title" content="Projects | Wahib Ejaz">
-  <meta property="og:description" content="Websites and web apps by Wahib Ejaz: Nexus Platform, 3 Beans, DevHub, Campus TechHub and more.">
-  <meta property="og:type" content="website">
   <meta property="og:url" content="https://wahibejaz.vercel.app/projects/">
+  <meta property="og:site_name" content="Wahib Ejaz">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Web development projects | Wahib Ejaz">
+  <meta property="og:description" content="Websites and web apps by Wahib Ejaz, with live links and code: Nexus Platform in React, the 3 Beans restaurant page, DevHub, Campus TechHub and more.">
   <meta property="og:image" content="https://wahibejaz.vercel.app/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The top of Wahib Ejaz's portfolio, with his photo and the words: I build websites and bring people to them">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b1224">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://wahibejaz.vercel.app/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://wahibejaz.vercel.app/projects/"}]}]}</script>
 </head>
 <body data-page="projects">
   <a class="skip" href="#main">Skip to the page</a>
@@ -36,28 +45,28 @@
   <!-- The red thread is drawn in here by js/thread.js -->
   <div class="thread" aria-hidden="true"></div>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="intro">
       <div class="intro-text">
         <h1>Websites and web apps I've&nbsp;built</h1>
-        <p class="lead">The clips show the real projects in use. Click one to pause it.</p>
+        <p class="lead">The clips show the real projects in use. Press one to pause it.</p>
       </div><div class="drawing" aria-hidden="true" data-solid></div>
     </section>
 
     <section class="build">
-      <article class="case nexus">
+      <article class="case nexus" id="nexus">
         <figure><video data-solid src="/video/nexus.mp4" poster="/images/nexus.webp" width="1120" height="700" muted loop playsinline preload="none" aria-label="Nexus: opening a contract, drawing a signature, then checking payments"></video></figure>
         <div class="case-text">
           <h2>Nexus Platform</h2>
           <div>
             <p>Investors and founders often run a deal across emails, calls and spreadsheets. Nexus puts it in one place: meetings, documents you can sign on screen, and payments, with a different view for each side.</p>
-            <p>Built with React, Vite, React Router and CSS Modules, using AI-assisted development. It runs on sample data, so click anything.</p>
+            <p>Built with React, Vite, React Router and CSS Modules, using AI-assisted development. It runs on sample data: press Investor or Entrepreneur to log in, then click anything.</p>
             <p class="links"><a class="button" href="https://nexus-platform-beige.vercel.app">Open Nexus</a> <a class="text-link" href="https://github.com/WahibEjaz/nexus-platform">Nexus code</a></p>
           </div>
         </div>
       </article>
 
-      <article class="case beans">
+      <article class="case beans" id="3-beans">
         <div class="case-text">
           <h2>3 Beans</h2>
           <p>A landing page for a concept restaurant whose whole menu comes from three beans: kidney for food, coffee for drinks, cocoa for dessert.</p>
@@ -67,16 +76,16 @@
         <figure><video data-solid src="/video/beans.mp4" poster="/images/beans.webp" width="1120" height="700" muted loop playsinline preload="none" aria-label="3 Beans: switching between bean menus and booking a table"></video></figure>
       </article>
 
-      <article class="case devhub">
+      <article class="case devhub" id="devhub">
         <figure><video data-solid src="/video/devhub.mp4" poster="/images/devhub.webp" width="1120" height="700" muted loop playsinline preload="none" aria-label="DevHub: scrolling through services, filtering projects and reaching the meeting form"></video></figure>
         <div class="case-text">
           <h2>DevHub website</h2>
           <p>A company site from my DevelopersHub internship, built to turn visitors into enquiries with a project filter, a lead form and a meeting scheduler. HTML, CSS and JavaScript.</p>
-          <p class="links"><a class="text-link" href="https://github.com/WahibEjaz/Devhub_website">DevHub code</a></p>
+          <p class="links"><a class="button" href="https://wahibejaz.github.io/Devhub_website/">Open DevHub</a> <a class="text-link" href="https://github.com/WahibEjaz/Devhub_website">DevHub code</a></p>
         </div>
       </article>
 
-      <div class="more">
+      <div class="more" id="codealpha">
         <div>
           <h2>Task manager</h2>
           <p>To Do, In Progress and Done boards with priorities and due dates. Built with React, Firebase and Tailwind CSS during my CodeAlpha internship.</p>
@@ -121,8 +130,18 @@
   </main>
 
   <footer class="foot">
+    <nav class="links" aria-label="All pages">
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/services/">Services</a>
+      <a href="/projects/">Projects</a>
+      <a href="/experience/">Experience</a>
+      <a href="/blog/">Blog</a>
+      <a href="/guides/">Guides</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <p class="links"><a href="mailto:wahibijaz123@gmail.com">Email</a> <a href="https://www.linkedin.com/in/wahib-ejaz-63b7b2315">LinkedIn</a> <a href="https://github.com/WahibEjaz">GitHub</a> <a href="https://wahibejaz.gumroad.com">Gumroad</a> <a href="/files/wahib-ejaz-cv.pdf">CV</a></p>
     <p>Wahib Ejaz, Lahore</p>
-    <p class="links"><a href="mailto:wahibijaz123@gmail.com">Email</a> <a href="https://www.linkedin.com/in/wahib-ejaz-63b7b2315">LinkedIn</a> <a href="https://github.com/WahibEjaz">GitHub</a> <a href="https://wahibejaz.gumroad.com">Gumroad</a></p>
   </footer>
 
   <script type="module" src="/js/main.js"></script>

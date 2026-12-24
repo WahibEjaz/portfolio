@@ -20,7 +20,7 @@ if (calm) {
 
   clips.forEach((clip) => {
     clip.tabIndex = 0;
-    clip.title = 'Click to pause or play';
+    clip.title = 'Press to pause or play';
     const toggle = () => {
       if (clip.paused) { delete clip.dataset.stopped; clip.play(); }
       else { clip.dataset.stopped = 'yes'; clip.pause(); }
@@ -37,9 +37,12 @@ if (calm) {
 
 const root = document.documentElement;
 const menuButton = document.querySelector('.menu-button');
+const behindMenu = document.querySelectorAll('.skip, main, .foot');
 const setMenu = (open) => {
   root.classList.toggle('menu-open', open);
   menuButton.setAttribute('aria-expanded', open);
+  // The Tab key should stay in the menu while it covers the page
+  behindMenu.forEach((part) => { part.inert = open; });
 };
 menuButton.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
 document.querySelectorAll('#menu a').forEach((link) => link.addEventListener('click', () => setMenu(false)));

@@ -25,7 +25,10 @@ Then open http://localhost:8000. Opening the file directly will not work, becaus
 - `js/thread.js` draws the thread. `route()` holds the points it passes through on each page
 - `js/three.js` is a trimmed copy of three.js (MIT License)
 - `blog` has the blog page and one file per article
-- `video` and `images` hold the project clips, guide covers and photo
+- `video` and `images` hold the project clips, guide covers, photo and link preview pictures
+- `files` has my CV and two certificates as PDFs
+- `404.html` is shown when an address is wrong
+- `vercel.json` sets the hosting rules. `robots.txt` and `sitemap.xml` are for search engines, so add new pages to the sitemap
 
 ## How the thread works
 
@@ -34,6 +37,6 @@ Then open http://localhost:8000. Opening the file directly will not work, becaus
 3. Every clip, panel and the photo card get an invisible copy in the 3D scene. The cord disappears behind them where its depth is below 0.
 4. The canvas moves with the scroll in the same frame as the drawing, so the cord stays locked to the page.
 
-It only draws while something changes, to save battery. If the browser has no WebGL, the page works without the thread. If the visitor asks for less motion, the thread is shown fully drawn and the clips do not autoplay.
+It only draws while something changes, and only the part of the cord near the screen, to save battery. If the browser has no WebGL, the page works without the thread. If the visitor asks for less motion, the thread is shown fully drawn and the clips do not autoplay.
 
 The font is Hanken Grotesk (SIL Open Font License). Icons are from Phosphor (MIT License) and Simple Icons (CC0).
