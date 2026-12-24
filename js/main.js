@@ -1,4 +1,4 @@
-// Small page features: playing clips when they are on screen, the menu, copying the email, and loading the thread.
+// Small page features: playing clips when they are on screen, the menu, copying the email, and loading the rest.
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -64,9 +64,24 @@ copy?.addEventListener('click', async () => {
   setTimeout(() => { copy.textContent = 'Copy email'; }, 2000);
 });
 
+/* ---------- The home page ---------- */
+
+const isHome = document.body.dataset.page === 'home';
+let thread = null;
+if (isHome) import('./home.js').then(({ startHome }) => startHome({ calm, onChange: () => thread?.rebuild() }));
+
 /* ---------- The thread ---------- */
 // Loaded after the page itself, so the text and photo never wait for it.
 
-document.fonts.ready.then(() => import('./thread.js')).then(({ startThread }) => startThread({ calm })).catch((error) => {
-  console.warn('The thread could not start, the page works without it.', error);
-});
+const photo = document.querySelector('.card img');
+const painted = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
+
+document.fonts.ready
+  .then(() => photo?.decode().catch(() => { /* no photo, carry on */ }))
+  .then(painted)
+  .then(() => Promise.all([import('./thread.js'), isHome ? import('./board.js') : null]))
+  .then(async ([{ startThread }, board]) => {
+    thread = await startThread({ calm });
+    board?.startBoard(thread, { calm });
+  })
+  .catch((error) => { console.warn('The thread could not start, the page works without it.', error); });

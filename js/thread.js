@@ -100,7 +100,7 @@ function route(width) {
   // The last stretch: around the link and under it. The needle rests there, pointing right.
   const finish = (selector, from = 'right') => {
     const link = box(selector);
-    const block = selector === '.email' ? link : box('.onward p');
+    const block = $('.onward p') ? box('.onward p') : link;
     const under = link.b + (phone ? 10 : 16);
     if (oneColumn) {
       if (from === 'right') {
@@ -113,7 +113,7 @@ function route(width) {
     } else {
       if (from === 'right') add(width * 0.5, block.y - 40);
       else if (points.at(-1).x > link.x) add(link.x + 40, block.y - 50);
-      add(link.x - 18, block.y - 12);
+      if (from !== 'rim') add(link.x - 18, block.y - 12);
       add(link.x - 44, (block.y + link.b) / 2);
     }
     const end = Math.min(link.w * 0.94, width - link.x - (phone ? 90 : 170));
@@ -126,89 +126,116 @@ function route(width) {
   const at = (x, y) => [d.x + d.w * x, d.y + d.h * y];
 
   const pages = {
-    /* Home: behind the photo, past the five jobs, behind the clip, into the chart */
+    /* Home: from the empty card on the board, then through the parts below in whatever order they are */
     home() {
-      const me = box('.card');
-      const mx = (f) => me.x + me.w * f;
-      const my = (f) => me.y + me.h * f;
-      const out = phone ? me.x - 9 : Math.min(me.w * 0.17, 70);
-      add(width + 160, my(0.08), -60);
-      add(me.r + out * 0.6, my(0.2), -60);
-      add(mx(0.5), my(0.44), -80);
-      add(me.x - out * 0.7, my(0.62), -50);
-      add(me.x - out, my(0.82), 0);
-      add(me.x - out * 0.3, my(1) + 6, 34);
-      add(mx(0.3), me.b + (phone ? 24 : 40), 40);
-
-      const lead = box('.path .lead');
-      const steps = boxes('.step');
-      if (phone) {
-        const x = steps[0].x - 44;
-        add(width * 0.8, me.b + 32, 40);
-        add(width - 11, me.b + 90);
-        add(width - 10, lead.y + lead.h * 0.4);
-        add(width - 14, lead.b + 6);
-        add(width * 0.8, lead.b + 42);
-        add(width * 0.4, lead.b + 44);
-        steps.forEach((s, i) => {
-          add(x - 4, s.y + 6);
-          loop(x + 4, s.y + 58, 17, Math.PI, i % 2 ? 1 : -1, 26);
-          add(x + (i % 2 ? 9 : -7), s.y + s.h * 0.75);
+      const top = (selector) => box(selector).y;
+      let at = 'left'; // the margin the cord is in
+      const edge = (name) => (name === 'left' ? left : right);
+      // Change margins in the empty band above a part
+      const across = (to, y, words) => {
+        if (at === to) return;
+        const way = to === 'left' ? -1 : 1;
+        const room = words - y; // from the crossing down to the heading under it
+        add(edge(at), y - Math.min(phone ? 26 : 46, room + 6));
+        add(edge(at) + way * width * 0.14, y + (phone ? 4 : 10));
+        add(width * 0.5, y - 4);
+        add(edge(to) - way * width * 0.14, y + 6);
+        add(edge(to), y + Math.min(phone ? 34 : 60, room + 4));
+        at = to;
+      };
+      // Behind a row of solid things, from this margin to the other one
+      const behindRow = (row) => {
+        const list = at === 'left' ? row : [...row].reverse();
+        const way = at === 'left' ? 1 : -1;
+        const y = list[0].y + list[0].h * 0.5;
+        const near = (b) => (way > 0 ? b.x : b.r);
+        const far = (b) => (way > 0 ? b.r : b.x);
+        add(edge(at), y - (phone ? 50 : 90));
+        list.forEach((b, i) => {
+          const wave = (i % 2 ? 1 : -1) * (phone ? 5 : 14);
+          add(near(b) + way * b.w * 0.2, y + wave, -40);
+          add(far(b) - way * b.w * 0.2, y - wave, -40);
         });
-      } else {
-        add(mx(0.85), me.b + 74, 50);
-        add(width * 0.8, lead.y - 10, 50);
-        add(width * 0.6, lead.b + 40, 40);
-        // The space opposite each step is empty, so the cord swings out there and loops
-        steps.forEach((s, i) => {
-          const onLeft = i % 2 === 0;
-          const r = i === 3 ? width * 0.062 : width * 0.04;
-          const x = onLeft ? width * 0.7 : width * 0.31;
-          const y = s.y + s.h * 0.42;
-          loop(x, y, r, -Math.PI / 2, onLeft ? 1 : -1, 24);
-          add(onLeft ? x + r * 0.9 : x - r * 0.9, y + r * 1.25, 40);
-        });
-      }
+        at = at === 'left' ? 'right' : 'left';
+        add(edge(at), y + (phone ? 50 : 90));
+      };
 
-      const clip = box('.feature video');
-      const text = box('.feature-text');
-      if (oneColumn) {
-        if (!phone) add(width * 0.5, steps[4].b + 28);
-        add(left + 3, steps[4].b + (phone ? 30 : 46));
-        behind(clip, 'left');
-        add(right, text.y);
-        add(right, text.b);
+      // Measured from the board, because the card itself is still landing on it when the page opens
+      const wall = box('.wall');
+      const card = $('.blank');
+      const blank = { x: wall.x + card.offsetLeft, y: wall.y + card.offsetTop, w: card.offsetWidth, h: card.offsetHeight };
+      blank.b = blank.y + blank.h;
+      const ask = box('.asking h2');
+      add(blank.x + blank.w / 2, blank.b - 1, 20);
+      add(blank.x + blank.w * 0.5, blank.b + (phone ? 10 : 34), 24);
+      const start = top('.asking');
+      if (!phone) {
+        add(blank.x - width * 0.06, start + (ask.y - start) * 0.32);
+        add(width * 0.2, start + (ask.y - start) * 0.5);
       } else {
-        add(clip.r + width * 0.05, clip.y - 70);
-        behind(clip, 'right');
-        add(clip.x + 20, clip.b + 54);
-        add(width * 0.5, clip.b + 84);
+        add(blank.x + blank.w * 0.3, start + 26);
       }
+      add(left, ask.y + ask.h * 0.4);
+      const tiles = boxes('.asker img');
+      const across4 = Math.abs(tiles[0].y - tiles[3].y) < 10;
+      if (across4) behindRow(tiles);
+      else { behindRow(tiles.slice(0, 2)); behindRow(tiles.slice(2)); }
 
-      // Reach: a dead straight run. Its length is the bar in the chart.
-      const reach = box('.reach');
-      const h2 = box('.reach h2');
-      const bar = box('.scale');
-      const barY = bar.y + bar.h / 2;
-      if (phone) {
-        add(width - 9, reach.y - 40);
-        add(width - 10, h2.b - 20);
-        add(width * 0.82, barY - 44);
-        add(width * 0.4, barY - 38);
-        add(12, barY - 26, 28);
-      } else {
-        add(width * 0.93, reach.y + 60, 34);
-        add(width * 0.84, h2.y + h2.h * 0.7, 40);
-        add(width * 0.45, barY - 62, 36);
-        add(bar.x - 6, barY - 52, 32);
-        add(bar.x - 40, barY - 18);
-      }
-      for (let i = 0; i <= 8; i++) add(bar.x + bar.w * (i / 8), barY);
-      add(side, barY + (phone ? 40 : 60));
-      add(side - (phone ? 2 : oneColumn ? 0 : 12), reach.b - reach.h * 0.25);
-      add(side, reach.b + 30);
-      if (!phone) loop(width * 0.86, reach.b + 150, Math.min(76, width * 0.05), 0, 1, 24);
-      finish('.onward a');
+      const parts = {
+        // The numbers are the same thread. It leaves the screen at the left edge, where the first number begins.
+        projects(part) {
+          const h = box('.projects h2');
+          across('left', part.y + (h.y - part.y) * 0.45, h.y);
+          const row = box('.posters');
+          const one = box('.digit');
+          add(left, h.b + 8);
+          add(left - 3, one.y - 10);
+          add(-30, one.y + one.h * 0.345, 24);
+          add(-90, one.y + one.h * 0.36, -60);
+          add(width + 90, row.b - 40, -60);
+          add(width + 70, row.b + 4, 24);
+          add(right, row.b + Math.min(phone ? 44 : 84, (part.b - row.b) * 0.5));
+          at = 'right';
+        },
+        // Into the back of the megaphone, out of its mouth, and along the bar
+        reach(part) {
+          const h = box('.reach h2');
+          const mega = box('.mega');
+          const line = box('.scale');
+          const y = line.y + line.h / 2;
+          across('left', part.y + (h.y - part.y) * 0.5, h.y);
+          add(left, h.b);
+          add(left, mega.y + mega.h * 0.24);
+          add(mega.x - (phone ? 1 : 16), y + mega.w * 0.05, 6);
+          add(mega.x + mega.w * 0.14, y + mega.w * 0.085, -30);
+          add(mega.x + mega.w * 0.5, y + mega.w * 0.04, -30);
+          add(mega.x + mega.w * 0.8, y + 2, -6);
+          add(mega.x + mega.w * 0.9, y, 26);
+          for (let i = 0; i <= 8; i++) add(line.x + (line.w * i) / 8, y + Math.sin(i * 1.4) * (phone ? 1 : 2.5));
+          const out = phone ? 10 : Math.min(26, (width - line.r) * 0.5);
+          add(line.r + out, y + 22);
+          add(phone ? right : line.r + out + 6, y + 80);
+          add(right, box('.reach-text').y);
+          add(right, part.b - 30);
+          at = 'right';
+        },
+        trades(part) {
+          const h = box('.trades h2');
+          const cards = boxes('.trade');
+          if (Math.abs(cards[0].y - cards[2].y) < 10) { add(edge(at), h.b); behindRow(cards); return; }
+          add(edge(at), h.y);
+          add(edge(at), part.b - 40);
+        },
+        record(part) {
+          add(edge(at), part.y + part.h * 0.3);
+          add(edge(at), part.b - 20);
+        },
+      };
+      document.querySelectorAll('.flow > [data-part]').forEach((element) => parts[element.dataset.part](pageRect(element)));
+
+      const end = box('.verdict h2 span');
+      across('left', top('.verdict') + (end.y - top('.verdict')) * 0.5, end.y);
+      finish('.verdict h2 span', 'rim');
     },
 
     /* About: behind the photo, then beside the tools */
@@ -742,12 +769,14 @@ export async function startThread({ calm }) {
   let head = 0; // how many rings are drawn so far
   let running = false;
   let size = '';
+  const builders = []; // other modules that draw in this scene, see js/board.js
+  const tickers = [];
 
   function build() {
     const width = document.documentElement.clientWidth;
     const height = innerHeight;
     const phone = width <= 720;
-    const R = phone ? 4.2 : Math.min(8.6, Math.max(6, width * 0.00515)); // half the cord's width
+    const R = phone ? 4 : Math.min(7.8, Math.max(5.6, width * 0.0046)); // half the cord's width
 
     if (world) {
       scene.remove(world.group);
@@ -764,12 +793,14 @@ export async function startThread({ calm }) {
     cord.renderOrder = 2;
     group.add(cord, shadow);
 
+    const solids = new Map();
     document.querySelectorAll('[data-solid]').forEach((element) => {
       const r = pageRect(element);
       const plane = new T.Mesh(new T.PlaneGeometry(r.w, r.h), blocker);
       plane.position.set(r.x + r.w / 2, -(r.y + r.h / 2), 0);
       plane.renderOrder = 0;
       group.add(plane);
+      solids.set(element, plane);
     });
 
     const needle = buildNeedle(R);
@@ -781,10 +812,11 @@ export async function startThread({ calm }) {
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 2 : 1.75));
     renderer.setSize(width, height + over * 2);
     camera.right = width;
-    world = { made, group, cord, shadow, needle, over, width, height };
+    world = { made, group, cord, shadow, needle, over, width, height, solids, R };
     head = share * made.rings;
     size = `${width}x${document.body.offsetHeight}`;
     if (calm) head = made.rings;
+    builders.forEach((fn) => fn(world));
     wake();
   }
 
@@ -812,6 +844,7 @@ export async function startThread({ calm }) {
   function draw() {
     const { made, cord, shadow, needle, over, height } = world;
     const ring = Math.max(1, Math.min(made.rings, Math.floor(head)));
+    cord.visible = shadow.visible = needle.visible = ring > 3;
     const top = scrollY - over;
     let from = ring;
     let to = 0;
@@ -850,8 +883,10 @@ export async function startThread({ calm }) {
       const limit = scrollY < 8 ? (dt * 1.9) / world.made.perRing : Infinity;
       head = Math.min(head + Math.min(step, limit), world.made.rings);
     }
+    let moving = false;
+    tickers.forEach((fn) => { if (fn(dt)) moving = true; });
     draw();
-    if (gap > 0.5 || now < awakeUntil) requestAnimationFrame(frame);
+    if (gap > 0.5 || moving || now < awakeUntil) requestAnimationFrame(frame);
     else { running = false; last = 0; }
   }
 
@@ -875,4 +910,24 @@ export async function startThread({ calm }) {
     }, 160);
   }).observe(document.body);
   addEventListener('resize', wake);
+
+  return {
+    T, scene, cordMaterial, shadowMaterial, strandRadius, wake, rebuild: build,
+    onBuild(fn) { builders.push(fn); fn(world); },
+    onFrame(fn) { tickers.push(fn); wake(); },
+    // Something solid was moved by hand
+    moveSolid(element, r) {
+      const plane = world.solids.get(element);
+      if (!plane) return;
+      plane.position.set(r.x + r.w / 2, -(r.y + r.h / 2), 0);
+      plane.scale.set(r.w / plane.geometry.parameters.width, r.h / plane.geometry.parameters.height, 1);
+    },
+    // An invisible sheet that hides whatever is deeper than it
+    sheet() {
+      const mesh = new T.Mesh(new T.PlaneGeometry(1, 1), blocker);
+      mesh.renderOrder = 0;
+      scene.add(mesh);
+      return mesh;
+    },
+  };
 }
