@@ -1,0 +1,54 @@
+// Small page features: playing clips when they are on screen, copying the email, and loading the thread.
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Project clips ---------- */
+// Each clip plays only while it is on screen. Clicking it pauses or plays.
+// People who ask their device for less motion get normal video controls instead.
+
+const clips = document.querySelectorAll('video');
+
+if (calm) {
+  clips.forEach((clip) => { clip.controls = true; });
+} else {
+  const watcher = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) target.pause();
+      else if (!target.dataset.stopped) target.play().catch(() => { target.controls = true; });
+    });
+  }, { threshold: 0.35 });
+
+  clips.forEach((clip) => {
+    clip.tabIndex = 0;
+    clip.title = 'Click to pause or play';
+    const toggle = () => {
+      if (clip.paused) { delete clip.dataset.stopped; clip.play(); }
+      else { clip.dataset.stopped = 'yes'; clip.pause(); }
+    };
+    clip.addEventListener('click', toggle);
+    clip.addEventListener('keydown', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggle(); }
+    });
+    watcher.observe(clip);
+  });
+}
+
+/* ---------- Copy email ---------- */
+
+const copy = document.getElementById('copy');
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText('wahibijaz123@gmail.com');
+    copy.textContent = 'Copied';
+  } catch {
+    copy.textContent = 'Could not copy';
+  }
+  setTimeout(() => { copy.textContent = 'Copy email'; }, 2000);
+});
+
+/* ---------- The thread ---------- */
+// Loaded after the page itself, so the text and photo never wait for it.
+
+document.fonts.ready.then(() => import('./thread.js')).then(({ startThread }) => startThread({ calm })).catch((error) => {
+  console.warn('The thread could not start, the page works without it.', error);
+});
