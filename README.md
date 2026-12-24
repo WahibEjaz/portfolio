@@ -21,6 +21,7 @@ Then open http://localhost:8000. Opening the file directly will not work, becaus
 - `js/main.js` plays the clips on screen, copies the email and loads the thread
 - `js/thread.js` draws the thread. `route()` holds the points it passes through, measured from the page
 - `js/three.js` is a trimmed copy of three.js (MIT License)
+- `blog` has one page per article
 - `video` and `images` hold the project clips, guide covers and photo
 
 ## How the thread works
