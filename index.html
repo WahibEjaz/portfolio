@@ -83,7 +83,7 @@
     <div class="flow">
       <section class="projects" id="projects" data-part="projects">
         <div class="row-head">
-          <h2>Seven projects so&nbsp;far</h2>
+          <h2>Eight projects so&nbsp;far</h2>
           <div class="row-buttons"><button type="button" data-move="-1" aria-label="Earlier projects"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg></button><button type="button" data-move="1" aria-label="More projects"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button></div>
         </div>
         <ol class="posters" data-solid>
@@ -98,6 +98,10 @@
           <li data-id="devhub">
             <span class="digit" aria-hidden="true"></span>
             <a class="poster" href="/projects/#devhub" data-file="devhub"><img src="/images/poster-devhub.webp" width="640" height="960" loading="lazy" alt=""><span class="poster-name"><b>DevHub website</b> Company website</span></a>
+          </li>
+          <li data-id="multicart">
+            <span class="digit" aria-hidden="true"></span>
+            <a class="poster" href="/projects/#multicart" data-file="multicart"><img src="/images/poster-multicart.webp" width="640" height="960" loading="lazy" alt=""><span class="poster-name"><b>Multicart</b> 30 small games</span></a>
           </li>
           <li data-id="campus">
             <span class="digit" aria-hidden="true"></span>
@@ -219,11 +223,11 @@
         <div>
           <h2>Nexus Platform</h2>
           <p>Investors and founders often run a deal across emails, calls and spreadsheets. Nexus puts it in one place: meetings, documents you can sign on screen, and payments, with a different view for each side.</p>
-          <p>It runs on sample data: press Investor or Entrepreneur to log in, then click anything.</p>
+          <p>Create an account, or open the demo as an investor or a founder and click anything.</p>
           <p class="links"><a class="button" href="https://nexus-platform-beige.vercel.app">Open Nexus</a> <a class="text-link" href="https://github.com/WahibEjaz/nexus-platform">Nexus code</a></p>
         </div>
         <dl>
-          <div><dt>Built with</dt><dd>React, Vite, React Router and CSS Modules, using AI-assisted development</dd></div>
+          <div><dt>Built with</dt><dd>React, Vite, CSS Modules and Firebase, using AI-assisted development</dd></div>
           <div><dt>Try this</dt><dd>Sign a document, then check payments</dd></div>
         </dl>
       </div>
@@ -258,16 +262,33 @@
         </dl>
       </div>
     </template>
+    <template id="file-multicart">
+      <div class="file-media"><video src="/video/multicart.mp4" poster="/images/multicart.webp" width="1120" height="700" muted loop playsinline preload="none" aria-label="Multicart: choosing a game from the list, then playing Brick Yard, Tower Road and Drop Four"></video></div>
+      <div class="file-body">
+        <div>
+          <h2>Multicart</h2>
+          <p>Thirty small games on one website, like the old "100 games in 1" cartridges: six each for strategy, adventure, action, mystery and puzzles.</p>
+          <p>Keyboard, mouse and touch all work. Your best scores stay in the browser, and with an account they go into tables that everyone can see.</p>
+          <p class="links"><a class="button" href="https://multicart-wahib.vercel.app">Open Multicart</a> <a class="text-link" href="https://github.com/WahibEjaz/multicart">Multicart code</a></p>
+        </div>
+        <dl>
+          <div><dt>Built with</dt><dd>JavaScript, canvas and Firebase, using AI-assisted development</dd></div>
+          <div><dt>Try this</dt><dd>Crack the safe in eight tries</dd></div>
+        </dl>
+      </div>
+    </template>
     <template id="file-campus">
       <div class="file-media tall"><img src="/images/poster-campus.webp" width="640" height="960" alt=""></div>
       <div class="file-body">
         <div>
           <h2>Campus TechHub</h2>
           <p>My final year project, and the biggest of my university work: a student portal for submitting projects, working with classmates and checking for plagiarism.</p>
+          <p>Our group of three first built it for the degree. I have since rebuilt it with separate pages for students, teachers and admins. The demo opens as any of the three.</p>
+          <p class="links"><a class="button" href="https://campus-techhub-wahib.vercel.app">Open Campus TechHub</a> <a class="text-link" href="https://github.com/WahibEjaz/campus-techhub">Campus TechHub code</a></p>
         </div>
         <dl>
-          <div><dt>Built with</dt><dd>Laravel and MySQL</dd></div>
-          <div><dt>Made during</dt><dd>BS Information Technology, Superior University</dd></div>
+          <div><dt>Built with</dt><dd>First Laravel and MySQL. The live version is React and Firebase, using AI-assisted development</dd></div>
+          <div><dt>First made during</dt><dd>BS Information Technology, Superior University</dd></div>
         </dl>
       </div>
     </template>
@@ -304,11 +325,13 @@
       <div class="file-body">
         <div>
           <h2>Power House Gym</h2>
-          <p>A responsive fitness website with login, membership offers and details of every service.</p>
+          <p>A gym website with six services, memberships, a timetable where you book classes, and a member area that keeps your lifts.</p>
+          <p>It started as a university project, and I have rebuilt it since. The gym itself is invented.</p>
+          <p class="links"><a class="button" href="https://power-house-gym-wahib.vercel.app">Open the gym</a> <a class="text-link" href="https://github.com/WahibEjaz/power-house-gym">Gym code</a></p>
         </div>
         <dl>
-          <div><dt>Built with</dt><dd>HTML, CSS and JavaScript</dd></div>
-          <div><dt>Made during</dt><dd>BS Information Technology, Superior University</dd></div>
+          <div><dt>Built with</dt><dd>HTML, CSS, JavaScript and Firebase, using AI-assisted development</dd></div>
+          <div><dt>First made during</dt><dd>BS Information Technology, Superior University</dd></div>
         </dl>
       </div>
     </template>

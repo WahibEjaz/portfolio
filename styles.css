@@ -190,6 +190,7 @@ video { width: 100%; aspect-ratio: 16 / 10; border-radius: var(--round); backgro
 .posters li:nth-child(5) .digit { background-image: url("/images/digit-5.webp"); }
 .posters li:nth-child(6) .digit { background-image: url("/images/digit-6.webp"); }
 .posters li:nth-child(7) .digit { background-image: url("/images/digit-7.webp"); }
+.posters li:nth-child(8) .digit { background-image: url("/images/digit-8.webp"); }
 .poster { position: relative; display: block; width: var(--poster); border-radius: var(--round); overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 0 2rem 3rem -1.5rem rgb(2 5 14 / .9); text-decoration: none; transition: translate .3s cubic-bezier(.2, .8, .3, 1); }
 .poster img { width: 100%; transition: scale .5s cubic-bezier(.2, .8, .3, 1); }
 .poster:hover { translate: 0 -.6rem; }
@@ -313,8 +314,8 @@ section.panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6
 .case-text p + p { margin-top: 1rem; }
 .case-text .links { margin-top: 2rem; }
 .nexus .case-text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 5.5rem; margin-top: 5.5rem; }
-.beans { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.beans h2, .devhub h2 { margin-bottom: 1rem; }
+.beans, .multicart { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.beans h2, .devhub h2, .multicart h2 { margin-bottom: 1rem; }
 .devhub { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; }
 .more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem clamp(2rem, 5vw, 5rem); margin-top: clamp(4.5rem, 9vw, 8rem); }
 .more img, .uni-list img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 32%; margin-bottom: 1.5rem; border-radius: var(--round); box-shadow: 0 0 0 1px var(--edge); }
@@ -331,6 +332,7 @@ section.panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6
 .uni-list h3 { font-size: 1.5rem; }
 .uni-main h3 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); }
 .uni-list p { max-width: 36ch; margin-top: .6rem; color: var(--soft); }
+.uni-list .links { margin-top: 1.4rem; }
 .uni-main p { max-width: 52ch; color: var(--text); }
 
 /* ---------- Experience ---------- */
@@ -455,9 +457,9 @@ section.panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6
   .record > p { grid-column: auto; }
   .about { gap: 8vw; }
   .about .card { width: 34vw; align-self: start; }
-  .offer, .beans, .devhub, .nexus .case-text, section.panel { grid-template-columns: minmax(0, 1fr); }
+  .offer, .beans, .multicart, .devhub, .nexus .case-text, section.panel { grid-template-columns: minmax(0, 1fr); }
   .nexus .case-text { margin-top: 2.75rem; }
-  .beans figure { order: -1; }
+  .beans figure, .multicart figure { order: -1; }
   .timeline li { grid-template-columns: minmax(0, 1fr); }
   .certificates li:nth-child(n) { grid-column: 1 / -1; }
   .uni-list > div, .uni-list .uni-wide { grid-column: span 6; }

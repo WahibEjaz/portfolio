@@ -6,16 +6,16 @@ const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
 /* ---------- Who's asking ---------- */
 // Everyone sees the same page. The answer changes the order of its parts and of the posters.
 
-const everything = ['nexus', '3-beans', 'devhub', 'campus', 'tasks', 'music', 'gym'];
+const everything = ['nexus', '3-beans', 'devhub', 'multicart', 'campus', 'tasks', 'music', 'gym'];
 const answers = {
   developer: {
     parts: ['projects', 'record', 'reach', 'trades'],
-    posters: ['nexus', 'devhub', 'campus', 'tasks', 'music', '3-beans', 'gym'],
+    posters: ['nexus', 'multicart', 'campus', 'devhub', 'tasks', 'music', '3-beans', 'gym'],
     note: 'For someone hiring a developer: projects first, then experience.',
   },
   website: {
     parts: ['projects', 'trades', 'reach', 'record'],
-    posters: ['3-beans', 'devhub', 'nexus', 'gym', 'campus', 'tasks', 'music'],
+    posters: ['3-beans', 'gym', 'devhub', 'nexus', 'campus', 'multicart', 'tasks', 'music'],
     note: 'For someone who needs a website: live sites first, then what else I can do.',
   },
   writer: {

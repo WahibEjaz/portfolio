@@ -360,8 +360,9 @@ function route(width) {
           add(to, c.b + 60, 24);
           if (v[i + 1]) add(to, (c.b + v[i + 1].y) / 2 + 40, 24);
         });
-        add(left, box('.university').b);
-        finish('.onward a', 'left');
+        const last = v.length % 2 ? 'left' : 'right';
+        add(last === 'left' ? left : right, box('.university').b);
+        finish('.onward a', last);
         return;
       }
       const text = box('.nexus .case-text');
@@ -395,6 +396,13 @@ function route(width) {
         add(side, beside.y + 50, 36);
       } else add(width * 0.8, v[2].y + 10, 40);
       add(side, v[2].y + v[2].h * 0.4, 36);
+      // Multicart: in behind the top corner of the clip and out under it, like the cable of a controller
+      add(side, v[3].y - 110, 36);
+      add(v[3].x + v[3].w * 0.86, v[3].y - 44, 0);
+      add(v[3].x + v[3].w * 0.6, v[3].y + v[3].h * 0.35, -80);
+      add(v[3].x + v[3].w * 0.7, v[3].b - v[3].h * 0.1, -80);
+      add(v[3].x + v[3].w * 0.86, v[3].b + 40, 0);
+      add(side, v[3].b + 110, 36);
       add(side, box('.more').b, 36);
       add(side - 14, box('.university .lead').b, 36);
       add(side, box('.university').b - 60, 36);
