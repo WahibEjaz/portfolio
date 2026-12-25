@@ -1,6 +1,6 @@
 # Wahib Ejaz, portfolio
 
-Live at https://wahibejaz.vercel.app
+Live at https://wahib-ejaz-portfolio.vercel.app
 
 A dark, eight page portfolio: Home, About, Services, Projects, Experience, Blog, Guides and Contact.
 
@@ -32,7 +32,7 @@ Then open http://localhost:8000. Opening the file directly will not work, becaus
 - `video` and `images` hold the project clips, guide covers, photo, link preview pictures, and the 3D pictures of white objects and red thread, which were made in Blender
 - `files` has my CV and two certificates as PDFs
 - `404.html` is shown when an address is wrong
-- `vercel.json` sets the hosting rules. `robots.txt` and `sitemap.xml` are for search engines, so add new pages to the sitemap
+- `vercel.json` sets the hosting rules, and sends visitors from the old address, wahibejaz.vercel.app, to the new one. `robots.txt` and `sitemap.xml` are for search engines, so add new pages to the sitemap
 
 ## How the thread works
 
